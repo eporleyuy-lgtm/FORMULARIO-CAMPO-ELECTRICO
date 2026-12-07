@@ -286,7 +286,6 @@
       width: 175px;
     }
 
-    /* Subpartes guiadas a), b), c) */
     .subpart-block {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -344,7 +343,7 @@
     }
 
     .student-row input {
-      flex: 1 1 240px;
+      flex: 1 1 220px;
       min-height: 42px;
       padding: 0.5rem 0.75rem;
       border-radius: 8px;
@@ -431,13 +430,14 @@
     </div>
 
     <section class="closure-card">
-      <h2>Cierre y comprobante</h2>
+      <h2>Cierre y envío de calificación</h2>
       <p style="font-size:0.9rem; color:var(--muted);">
-        Pulsá <strong>Calificar evaluación</strong> y completá tu nombre para generar el comprobante.
+        Pulsá <strong>Calificar evaluación</strong>, completá tu nombre y el correo electrónico con el que estás inscrito en Classroom, y enviá tu resultado.
       </p>
       <div class="student-row">
         <input type="text" id="student-name" placeholder="Nombre y apellido del estudiante" />
-        <button type="button" class="btn-primary" id="btn-generate">Generar comprobante</button>
+        <input type="email" id="student-email" placeholder="Correo electrónico (el mismo de Classroom)" />
+        <button type="button" class="btn-primary" id="btn-generate">Registrar y generar comprobante</button>
       </div>
       <div class="receipt-box" id="receipt-box">
         <div class="status-note" id="status-note"></div>
@@ -452,13 +452,15 @@
       "use strict";
 
       const CONFIG = {
-        endpointUrl: "", // Opcional: URL /exec de Google Apps Script
+        endpointUrl: "https://script.google.com/macros/s/AKfycbz1JDFQEmQaAjRta2nFC7mcAUE6Zsgr_kJqGcIHx7T0s5pf46hXEY03cOPo7iSuLH6N/exec",
         maxScore: 10
       };
 
       const params = new URLSearchParams(window.location.search);
       const urlTask = (params.get("tarea") || "").trim();
       const urlGroup = (params.get("grupo") || "").trim();
+      const urlCourseId = (params.get("courseId") || "").trim();
+      const urlCourseWorkId = (params.get("courseWorkId") || "").trim();
 
       function getDiagramSVG(key) {
         const defs = `
@@ -543,7 +545,6 @@
             </svg>`
           },
 
-          // CV - Problema 10 SIN vectores dibujados: el estudiante debe determinar sentidos y resultante
           cv_p5: {
             caption: "Esquema geométrico: dos cargas positivas Q₁ y Q₂ separadas una distancia r, y el punto medio M.",
             svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Dos cargas positivas y punto medio sin vectores">
@@ -622,7 +623,6 @@
             </svg>`
           },
 
-          // CT - Problema 9 SIN vectores dibujados: solo geometría sobre el eje x
           ct_p4: {
             caption: "Esquema geométrico: cargas +Q₁ en x = 0 y −Q₂ en x = 1,0 metro; punto de estudio P en x = 0,50 metros.",
             svg: `<svg viewBox="0 0 420 135" role="img" aria-label="Disposición colineal de dos cargas y punto medio sin vectores">
@@ -646,7 +646,6 @@
             </svg>`
           },
 
-          // CT - Problema 10 SIN vectores dibujados: solo coordenadas geométricas en el plano xy
           ct_p5: {
             caption: "Esquema geométrico: Q₁ en (0; 0), Q₂ en (0; 0,30 metros) y punto P en (0,40 metros; 0).",
             svg: `<svg viewBox="0 0 420 195" role="img" aria-label="Disposición triangular en el plano xy sin vectores">
@@ -1158,10 +1157,16 @@
 
       document.getElementById("btn-generate").addEventListener("click", async () => {
         const studentName = document.getElementById("student-name").value.trim();
+        const studentEmail = document.getElementById("student-email").value.trim();
         if (!studentName) {
           alert("Escribí tu nombre y apellido antes de generar el comprobante.");
           return;
         }
+        if (!studentEmail) {
+          alert("Escribí tu correo electrónico (el mismo con el que estás inscrito en Classroom).");
+          return;
+        }
+
         gradeAll();
         const taskCode = urlTask || `CAMPO_3EMS_${currentTrack}`;
         const groupCode = urlGroup || `3EMS_${currentTrack}`;
@@ -1171,7 +1176,10 @@
         const payload = {
           taskId: taskCode,
           groupId: groupCode,
+          courseId: urlCourseId,
+          courseWorkId: urlCourseWorkId,
           studentName,
+          studentEmail,
           score: Number(lastScoreFmt.replace(",", ".")),
           scoreFormatted: lastScoreFmt,
           correctCount: lastCorrect,
@@ -1202,16 +1210,17 @@
 
         if (sent) {
           note.className = "status-note ok";
-          note.textContent = "Enviado a la planilla y comprobante listo.";
+          note.textContent = "Registro enviado a la planilla y a Classroom. Guardá este comprobante como respaldo.";
         } else {
           note.className = "status-note";
-          note.textContent = "Comprobante generado en modo respaldo (sin endpointUrl configurado).";
+          note.textContent = "Comprobante generado en modo respaldo (verificá tu conexión).";
         }
 
         pre.textContent = [
           `ORIENTACIÓN: 3.º EMS · ${tracks[currentTrack].label}`,
           `ACTIVIDAD: ${taskCode} | GRUPO: ${groupCode}`,
           `ESTUDIANTE: ${studentName}`,
+          `CORREO: ${studentEmail}`,
           `CALIFICACIÓN: ${lastScoreFmt} / 10 (${lastCorrect}/${lastTotal} ítems completos)`,
           `CÓDIGO DE CIERRE: ${code}`,
           `FECHA/HORA: ${timestamp}`
