@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campo Eléctrico de Cargas Puntuales · 3.º EMS</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --ok: #16a34a;
+      --ok-soft: #f0fdf4;
+      --err: #dc2626;
+      --err-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --diagram-bg: #ffffff;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: #1e3a8a;
+      --accent: #2dd4bf;
+      --ok: #4ade80;
+      --ok-soft: #052e16;
+      --err: #f87171;
+      --err-soft: #450a0a;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+      --diagram-bg: #0b1120;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.9rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-inner h1 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .header-inner p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    [data-theme="dark"] button.btn-primary { color: #0f172a; }
+    button.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    button.btn-ok {
+      background: var(--ok);
+      color: #ffffff;
+      border-color: var(--ok);
+    }
+    [data-theme="dark"] button.btn-ok { color: #052e16; }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .track-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .track-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .track-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    [data-theme="dark"] .track-btn.active { color: #0f172a; }
+
+    .score-pill {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+    }
+    [data-theme="dark"] .score-pill { color: #0f172a; }
+
+    .info-box {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.4rem;
+      font-size: 0.92rem;
+    }
+
+    .block-heading {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 1.5rem 0 0.8rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.95rem;
+      box-shadow: var(--shadow);
+    }
+
+    .q-meta {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .q-text {
+      font-weight: 700;
+      font-size: 0.97rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .diagram-box {
+      background: var(--diagram-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-caption {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      text-align: center;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 0.45rem;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .opt-label:hover {
+      border-color: var(--primary);
+    }
+
+    .opt-label input {
+      margin-top: 0.2rem;
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .num-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .num-row input, .num-row select {
+      min-height: 42px;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.93rem;
+      font-family: inherit;
+    }
+
+    .num-row input {
+      width: 175px;
+    }
+
+    /* Subpartes guiadas a), b), c) */
+    .subpart-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      margin-top: 0.65rem;
+    }
+
+    .subpart-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .feedback {
+      margin-top: 0.6rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-soft); border: 1.5px solid var(--ok); }
+    .feedback.err { background: var(--err-soft); border: 1.5px solid var(--err); }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+
+    .closure-card {
+      margin-top: 1.75rem;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .closure-card h2 {
+      font-size: 1.08rem;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .student-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 0.8rem 0;
+    }
+
+    .student-row input {
+      flex: 1 1 240px;
+      min-height: 42px;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .receipt-box {
+      display: none;
+      margin-top: 0.9rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+    }
+
+    .receipt-box.show { display: block; }
+
+    .status-note {
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+    }
+
+    .status-note.ok {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+    }
+
+    pre.receipt-pre {
+      white-space: pre-wrap;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 0.84rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-bottom: 0.7rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Campo Eléctrico de Cargas Puntuales · 3.º EMS</h1>
+        <p id="header-meta">Orientación activa: Ciencias de la Vida · Escala 0 a 10</p>
+      </div>
+      <button type="button" id="btn-theme">🌙 Modo oscuro</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="track-bar">
+      <div class="track-buttons" role="group" aria-label="Seleccionar orientación de 3.º EMS">
+        <button type="button" class="track-btn active" id="btn-track-cv" data-track="CV">
+          3.º EMS · Ciencias de la Vida
+        </button>
+        <button type="button" class="track-btn" id="btn-track-ct" data-track="CT">
+          3.º EMS · Ciencia y Tecnología
+        </button>
+      </div>
+      <div class="score-pill" id="score-pill">Calificación: 0,0 / 10</div>
+    </div>
+
+    <div class="info-box" id="track-description"></div>
+
+    <h2 class="block-heading">Parte I · Preguntas cualitativas (5 ítems)</h2>
+    <div id="qual-container"></div>
+
+    <h2 class="block-heading">Parte II · Problemas con esquema visual en orden creciente de dificultad (5 ítems)</h2>
+    <div id="prob-container"></div>
+
+    <div class="actions-bar">
+      <button type="button" class="btn-primary" id="btn-grade">Calificar evaluación</button>
+      <button type="button" id="btn-reset">Limpiar respuestas</button>
+    </div>
+
+    <section class="closure-card">
+      <h2>Cierre y comprobante</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Pulsá <strong>Calificar evaluación</strong> y completá tu nombre para generar el comprobante.
+      </p>
+      <div class="student-row">
+        <input type="text" id="student-name" placeholder="Nombre y apellido del estudiante" />
+        <button type="button" class="btn-primary" id="btn-generate">Generar comprobante</button>
+      </div>
+      <div class="receipt-box" id="receipt-box">
+        <div class="status-note" id="status-note"></div>
+        <pre class="receipt-pre" id="receipt-pre"></pre>
+        <button type="button" class="btn-ok" id="btn-copy">Copiar comprobante</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CONFIG = {
+        endpointUrl: "", // Opcional: URL /exec de Google Apps Script
+        maxScore: 10
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTask = (params.get("tarea") || "").trim();
+      const urlGroup = (params.get("grupo") || "").trim();
+
+      function getDiagramSVG(key) {
+        const defs = `
+          <defs>
+            <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0d9488"/>
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706"/>
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+            </marker>
+          </defs>
+        `;
+
+        const diagrams = {
+          cv_p1: {
+            caption: "Esquema: carga de prueba positiva q₀ inmersa en un campo eléctrico E.",
+            svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga de prueba positiva en campo eléctrico">
+              ${defs}
+              <line x1="45" y1="30" x2="375" y2="30" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+              <line x1="45" y1="65" x2="375" y2="65" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+              <line x1="45" y1="100" x2="375" y2="100" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+              <text x="355" y="20" fill="#0d9488" font-style="italic" font-weight="bold" font-size="15">E→</text>
+              <circle cx="170" cy="65" r="15" fill="#dc2626"/>
+              <text x="170" y="70" fill="#ffffff" font-weight="bold" font-size="16" text-anchor="middle">+</text>
+              <text x="170" y="118" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">q₀</text>
+              <line x1="186" y1="65" x2="265" y2="65" stroke="#d97706" stroke-width="3" marker-end="url(#arr-amber)"/>
+              <text x="232" y="54" fill="#d97706" font-style="italic" font-weight="bold" font-size="15">F→</text>
+            </svg>`
+          },
+
+          cv_p2: {
+            caption: "Esquema: carga puntual positiva +Q y punto P ubicado a una distancia r.",
+            svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga puntual positiva y punto P">
+              ${defs}
+              <line x1="95" y1="60" x2="295" y2="60" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <circle cx="95" cy="60" r="18" fill="#dc2626"/>
+              <text x="95" y="65" fill="#ffffff" font-weight="bold" font-size="17" text-anchor="middle">+</text>
+              <text x="95" y="32" fill="currentColor" font-style="italic" font-weight="bold" font-size="15" text-anchor="middle">+Q</text>
+              <circle cx="295" cy="60" r="5" fill="currentColor"/>
+              <text x="295" y="44" fill="currentColor" font-weight="bold" font-size="14" text-anchor="middle">P</text>
+              <line x1="95" y1="95" x2="295" y2="95" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="95" y1="89" x2="95" y2="101" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="295" y1="89" x2="295" y2="101" stroke="currentColor" stroke-width="1.5"/>
+              <text x="195" y="114" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r</text>
+            </svg>`
+          },
+
+          cv_p3: {
+            caption: "Esquema: carga puntual negativa −Q y punto P ubicado a una distancia r.",
+            svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga puntual negativa y punto P">
+              ${defs}
+              <line x1="105" y1="60" x2="305" y2="60" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <circle cx="105" cy="60" r="18" fill="#2563eb"/>
+              <text x="105" y="65" fill="#ffffff" font-weight="bold" font-size="18" text-anchor="middle">−</text>
+              <text x="105" y="32" fill="currentColor" font-style="italic" font-weight="bold" font-size="15" text-anchor="middle">−Q</text>
+              <circle cx="305" cy="60" r="5" fill="currentColor"/>
+              <text x="305" y="44" fill="currentColor" font-weight="bold" font-size="14" text-anchor="middle">P</text>
+              <line x1="105" y1="95" x2="305" y2="95" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="105" y1="89" x2="105" y2="101" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="305" y1="89" x2="305" y2="101" stroke="currentColor" stroke-width="1.5"/>
+              <text x="205" y="114" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r</text>
+            </svg>`
+          },
+
+          cv_p4: {
+            caption: "Esquema: conocidos +Q y el módulo de E en P, se busca la distancia de separación r.",
+            svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Despeje de distancia r desde carga positiva">
+              ${defs}
+              <line x1="95" y1="60" x2="295" y2="60" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <circle cx="95" cy="60" r="18" fill="#dc2626"/>
+              <text x="95" y="65" fill="#ffffff" font-weight="bold" font-size="17" text-anchor="middle">+</text>
+              <text x="95" y="32" fill="currentColor" font-style="italic" font-weight="bold" font-size="15" text-anchor="middle">+Q</text>
+              <circle cx="295" cy="60" r="5" fill="currentColor"/>
+              <text x="295" y="44" fill="currentColor" font-weight="bold" font-size="14" text-anchor="middle">P</text>
+              <line x1="95" y1="95" x2="295" y2="95" stroke="#d97706" stroke-width="1.8"/>
+              <line x1="95" y1="89" x2="95" y2="101" stroke="#d97706" stroke-width="1.8"/>
+              <line x1="295" y1="89" x2="295" y2="101" stroke="#d97706" stroke-width="1.8"/>
+              <text x="195" y="115" fill="#d97706" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r = ?</text>
+            </svg>`
+          },
+
+          // CV - Problema 10 SIN vectores dibujados: el estudiante debe determinar sentidos y resultante
+          cv_p5: {
+            caption: "Esquema geométrico: dos cargas positivas Q₁ y Q₂ separadas una distancia r, y el punto medio M.",
+            svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Dos cargas positivas y punto medio sin vectores">
+              ${defs}
+              <line x1="40" y1="65" x2="385" y2="65" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+              <text x="392" y="69" fill="currentColor" font-style="italic" font-size="13">+x</text>
+
+              <circle cx="80" cy="65" r="17" fill="#dc2626"/>
+              <text x="80" y="70" fill="#ffffff" font-weight="bold" font-size="16" text-anchor="middle">+</text>
+              <text x="80" y="37" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">+Q₁</text>
+
+              <circle cx="340" cy="65" r="17" fill="#dc2626"/>
+              <text x="340" y="70" fill="#ffffff" font-weight="bold" font-size="16" text-anchor="middle">+</text>
+              <text x="340" y="37" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">+Q₂</text>
+
+              <circle cx="210" cy="65" r="5" fill="currentColor"/>
+              <text x="210" y="47" fill="currentColor" font-weight="bold" font-size="13" text-anchor="middle">M</text>
+
+              <line x1="80" y1="98" x2="210" y2="98" stroke="currentColor" stroke-width="1.4"/>
+              <line x1="210" y1="98" x2="340" y2="98" stroke="currentColor" stroke-width="1.4"/>
+              <line x1="80" y1="92" x2="80" y2="104" stroke="currentColor" stroke-width="1.4"/>
+              <line x1="210" y1="92" x2="210" y2="104" stroke="currentColor" stroke-width="1.4"/>
+              <line x1="340" y1="92" x2="340" y2="104" stroke="currentColor" stroke-width="1.4"/>
+              <text x="145" y="116" fill="currentColor" font-style="italic" font-size="13" text-anchor="middle">r/2</text>
+              <text x="275" y="116" fill="currentColor" font-style="italic" font-size="13" text-anchor="middle">r/2</text>
+            </svg>`
+          },
+
+          ct_p1: {
+            caption: "Esquema: carga puntual negativa q; la fuerza F tiene sentido opuesto al campo eléctrico E.",
+            svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga negativa en campo eléctrico">
+              ${defs}
+              <line x1="45" y1="30" x2="375" y2="30" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+              <line x1="45" y1="65" x2="375" y2="65" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+              <line x1="45" y1="100" x2="375" y2="100" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+              <text x="355" y="20" fill="#0d9488" font-style="italic" font-weight="bold" font-size="15">E→</text>
+              <circle cx="245" cy="65" r="15" fill="#2563eb"/>
+              <text x="245" y="70" fill="#ffffff" font-weight="bold" font-size="17" text-anchor="middle">−</text>
+              <text x="245" y="118" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">q (−)</text>
+              <line x1="229" y1="65" x2="150" y2="65" stroke="#d97706" stroke-width="3" marker-end="url(#arr-amber)"/>
+              <text x="184" y="54" fill="#d97706" font-style="italic" font-weight="bold" font-size="15">←F</text>
+            </svg>`
+          },
+
+          ct_p2: {
+            caption: "Esquema: carga fuente +Q y punto P situado a una distancia r.",
+            svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga puntual positiva y punto P">
+              ${defs}
+              <line x1="95" y1="60" x2="295" y2="60" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <circle cx="95" cy="60" r="18" fill="#dc2626"/>
+              <text x="95" y="65" fill="#ffffff" font-weight="bold" font-size="17" text-anchor="middle">+</text>
+              <text x="95" y="32" fill="currentColor" font-style="italic" font-weight="bold" font-size="15" text-anchor="middle">+Q</text>
+              <circle cx="295" cy="60" r="5" fill="currentColor"/>
+              <text x="295" y="44" fill="currentColor" font-weight="bold" font-size="14" text-anchor="middle">P</text>
+              <line x1="95" y1="95" x2="295" y2="95" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="95" y1="89" x2="95" y2="101" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="295" y1="89" x2="295" y2="101" stroke="currentColor" stroke-width="1.5"/>
+              <text x="195" y="114" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r</text>
+            </svg>`
+          },
+
+          ct_p3: {
+            caption: "Esquema: conocidos la distancia r y el módulo del campo E en P, se despeja |Q|.",
+            svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Despeje de carga fuente Q">
+              ${defs}
+              <line x1="95" y1="60" x2="295" y2="60" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <circle cx="95" cy="60" r="18" fill="#64748b"/>
+              <text x="95" y="65" fill="#ffffff" font-weight="bold" font-size="15" text-anchor="middle">|Q|</text>
+              <text x="95" y="32" fill="#d97706" font-weight="bold" font-size="14" text-anchor="middle">|Q| = ?</text>
+              <circle cx="295" cy="60" r="5" fill="currentColor"/>
+              <text x="295" y="44" fill="currentColor" font-weight="bold" font-size="14" text-anchor="middle">P</text>
+              <line x1="95" y1="95" x2="295" y2="95" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="95" y1="89" x2="95" y2="101" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="295" y1="89" x2="295" y2="101" stroke="currentColor" stroke-width="1.5"/>
+              <text x="195" y="114" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r</text>
+            </svg>`
+          },
+
+          // CT - Problema 9 SIN vectores dibujados: solo geometría sobre el eje x
+          ct_p4: {
+            caption: "Esquema geométrico: cargas +Q₁ en x = 0 y −Q₂ en x = 1,0 metro; punto de estudio P en x = 0,50 metros.",
+            svg: `<svg viewBox="0 0 420 135" role="img" aria-label="Disposición colineal de dos cargas y punto medio sin vectores">
+              ${defs}
+              <line x1="40" y1="68" x2="385" y2="68" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+              <text x="392" y="72" fill="currentColor" font-style="italic" font-size="13">+x</text>
+
+              <circle cx="80" cy="68" r="17" fill="#dc2626"/>
+              <text x="80" y="73" fill="#ffffff" font-weight="bold" font-size="16" text-anchor="middle">+</text>
+              <text x="80" y="39" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">+Q₁</text>
+              <text x="80" y="106" fill="currentColor" font-size="12" text-anchor="middle">x = 0</text>
+
+              <circle cx="210" cy="68" r="5" fill="currentColor"/>
+              <text x="210" y="48" fill="currentColor" font-weight="bold" font-size="13" text-anchor="middle">P</text>
+              <text x="210" y="106" fill="currentColor" font-size="12" text-anchor="middle">x = 0,50 m</text>
+
+              <circle cx="340" cy="68" r="17" fill="#2563eb"/>
+              <text x="340" y="73" fill="#ffffff" font-weight="bold" font-size="17" text-anchor="middle">−</text>
+              <text x="340" y="39" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">−Q₂</text>
+              <text x="340" y="106" fill="currentColor" font-size="12" text-anchor="middle">x = 1,0 m</text>
+            </svg>`
+          },
+
+          // CT - Problema 10 SIN vectores dibujados: solo coordenadas geométricas en el plano xy
+          ct_p5: {
+            caption: "Esquema geométrico: Q₁ en (0; 0), Q₂ en (0; 0,30 metros) y punto P en (0,40 metros; 0).",
+            svg: `<svg viewBox="0 0 420 195" role="img" aria-label="Disposición triangular en el plano xy sin vectores">
+              ${defs}
+              <line x1="80" y1="155" x2="365" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+              <line x1="80" y1="155" x2="80" y2="20" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+              <text x="373" y="159" fill="currentColor" font-style="italic" font-size="13">x</text>
+              <text x="69" y="24" fill="currentColor" font-style="italic" font-size="13">y</text>
+
+              <line x1="80" y1="50" x2="265" y2="155" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+              <circle cx="80" cy="50" r="14" fill="#dc2626"/>
+              <text x="80" y="55" fill="#ffffff" font-weight="bold" font-size="15" text-anchor="middle">+</text>
+              <text x="45" y="54" fill="currentColor" font-style="italic" font-weight="bold" font-size="13" text-anchor="middle">+Q₂</text>
+
+              <circle cx="80" cy="155" r="14" fill="#dc2626"/>
+              <text x="80" y="160" fill="#ffffff" font-weight="bold" font-size="15" text-anchor="middle">+</text>
+              <text x="45" y="160" fill="currentColor" font-style="italic" font-weight="bold" font-size="13" text-anchor="middle">+Q₁</text>
+
+              <circle cx="265" cy="155" r="5" fill="currentColor"/>
+              <text x="265" y="177" fill="currentColor" font-weight="bold" font-size="13" text-anchor="middle">P (0,40 m; 0)</text>
+              <text x="172" y="173" fill="currentColor" font-size="12" text-anchor="middle">0,40 metros</text>
+              <text x="118" y="106" fill="currentColor" font-size="12" text-anchor="middle">0,30 m</text>
+            </svg>`
+          }
+        };
+
+        return diagrams[key] || null;
+      }
+
+      const tracks = {
+        CV: {
+          label: "Ciencias de la Vida",
+          desc: "<strong>3.º EMS — Ciencias de la Vida:</strong> Evaluación centrada en el significado físico del campo eléctrico de cargas puntuales, líneas de campo, sentido de la fuerza sobre cargas de prueba y resolución gradual de problemas con apoyo visual en unidades del SI (metro/metros, Newton, Coulomb, Newton/Coulomb).",
+          qual: [
+            {
+              q: "1. ¿Qué representa físicamente el vector campo eléctrico en un punto del espacio cercano a una carga puntual?",
+              options: [
+                "La fuerza eléctrica que actuaría por unidad de carga sobre una carga de prueba positiva colocada en ese punto.",
+                "La energía potencial eléctrica que tiene cualquier cuerpo neutro en ese lugar.",
+                "La velocidad con que se mueven los electrones libres del aire."
+              ],
+              correct: 0,
+              explain: "El campo eléctrico en un punto se define como la fuerza por unidad de carga de prueba positiva (E = F / q₀), expresada en Newton/Coulomb."
+            },
+            {
+              q: "2. Si una carga puntual fuente es positiva (+Q), ¿cómo están orientadas las líneas de campo eléctrico que la rodean?",
+              options: [
+                "Entrando radialmente hacia la carga.",
+                "Saliendo radialmente desde la carga hacia afuera.",
+                "Formando circunferencias cerradas alrededor de la carga."
+              ],
+              correct: 1,
+              explain: "Por convención, las líneas de campo eléctrico salen de las cargas positivas y entran en las cargas negativas."
+            },
+            {
+              q: "3. Si colocamos una carga de prueba negativa (−q₀) en un punto donde el campo eléctrico apunta hacia la derecha, ¿en qué sentido actúa la fuerza eléctrica sobre esa carga de prueba?",
+              options: [
+                "Hacia la derecha, en el mismo sentido que el campo eléctrico.",
+                "Hacia la izquierda, en sentido opuesto al campo eléctrico.",
+                "Hacia arriba, perpendicular al campo eléctrico."
+              ],
+              correct: 1,
+              explain: "Sobre una carga de prueba positiva la fuerza tiene el sentido del campo; sobre una carga negativa tiene el sentido opuesto."
+            },
+            {
+              q: "4. Observando un diagrama de líneas de campo de una carga puntual, ¿qué indica una mayor cercanía o densidad de líneas?",
+              options: [
+                "Que la carga fuente está cambiando de signo con el tiempo.",
+                "Que la intensidad del campo eléctrico es mayor en esa zona.",
+                "Que allí la fuerza eléctrica es nula."
+              ],
+              correct: 1,
+              explain: "Donde las líneas de campo están más juntas, el módulo del campo eléctrico es más intenso."
+            },
+            {
+              q: "5. Si duplicamos la distancia desde una carga puntual fija (pasando de r a 2r), ¿qué ocurre con el módulo del campo eléctrico creado por esa carga?",
+              options: [
+                "Se reduce a la mitad.",
+                "Se reduce a la cuarta parte.",
+                "Permanece constante."
+              ],
+              correct: 1,
+              explain: "Para una carga puntual, E = k·|Q|/r²; al duplicar r, el denominador se multiplica por 2² = 4, por lo que E se reduce a la cuarta parte."
+            }
+          ],
+          prob: [
+            {
+              level: "Nivel 1 · Básico",
+              diagramKey: "cv_p1",
+              q: "6. En un punto del espacio, el campo eléctrico tiene módulo 500 Newton/Coulomb. ¿Qué módulo de fuerza eléctrica actúa sobre una carga de prueba de +2,0 × 10⁻³ Coulomb colocada allí?",
+              answer: 1.0,
+              tolerance: 0.05,
+              unit: "Newton",
+              explain: "F = E · |q₀| = 500 × (2,0 × 10⁻³) = 1,0 Newton."
+            },
+            {
+              level: "Nivel 2 · Directo",
+              diagramKey: "cv_p2",
+              q: "7. Calculá el módulo del campo eléctrico creado en el vacío a 1,0 metro de una carga puntual Q = +4,0 × 10⁻⁹ Coulomb (k = 8,99 × 10⁹ N·m²/C²).",
+              answer: 35.96,
+              tolerance: 1.5,
+              unit: "Newton/Coulomb",
+              explain: "E = (8,99 × 10⁹ × 4,0 × 10⁻⁹) / (1,0 metro)² ≈ 36 Newton/Coulomb."
+            },
+            {
+              level: "Nivel 3 · Unidades y potencias",
+              diagramKey: "cv_p3",
+              q: "8. Una carga puntual Q = −2,0 microCoulomb genera un campo eléctrico en el vacío a una distancia r = 0,30 metros. Calculá el módulo del campo eléctrico en Newton/Coulomb.",
+              answer: 199778,
+              tolerance: 6000,
+              unit: "Newton/Coulomb",
+              explain: "E = (8,99 × 10⁹ × 2,0 × 10⁻⁶) / (0,30 metros)² = 17980 / 0,09 ≈ 2,00 × 10⁵ Newton/Coulomb."
+            },
+            {
+              level: "Nivel 4 · Despeje de distancia",
+              diagramKey: "cv_p4",
+              q: "9. Una carga puntual Q = +5,0 microCoulomb produce un campo eléctrico de módulo 4,50 × 10⁴ Newton/Coulomb en el vacío. ¿A qué distancia r de la carga se encuentra ese punto (en metros)?",
+              answer: 1.0,
+              tolerance: 0.05,
+              unit: "metros",
+              explain: "r = √(k·|Q|/E) = √((8,99 × 10⁹ × 5,0 × 10⁻⁶) / 45000) = √(44950 / 45000) ≈ 1,0 metro."
+            },
+            {
+              level: "Nivel 5 · Superposición guiada en partes",
+              diagramKey: "cv_p5",
+              q: "10. Dos cargas puntuales Q₁ = +3,0 microCoulomb y Q₂ = +3,0 microCoulomb están fijas en el vacío sobre el eje x separadas 0,60 metros entre sí. Determiná el campo eléctrico en el punto medio exacto M siguiendo los pasos:",
+              parts: [
+                {
+                  label: "a) Calculá el módulo del campo eléctrico E₁ creado únicamente por Q₁ en el punto M y elegí su sentido:",
+                  answer: 299667,
+                  tolerance: 9000,
+                  unit: "Newton/Coulomb",
+                  dirOptions: ["Hacia +x (derecha)", "Hacia −x (izquierda)"],
+                  correctDir: 0,
+                  explain: "Como Q₁ > 0 está a la izquierda de M a 0,30 metros, E₁ apunta hacia +x (derecha) y vale (8,99×10⁹ × 3,0×10⁻⁶)/(0,30 metros)² ≈ 3,00 × 10⁵ Newton/Coulomb."
+                },
+                {
+                  label: "b) Calculá el módulo del campo eléctrico E₂ creado únicamente por Q₂ en el punto M y elegí su sentido:",
+                  answer: 299667,
+                  tolerance: 9000,
+                  unit: "Newton/Coulomb",
+                  dirOptions: ["Hacia +x (derecha)", "Hacia −x (izquierda)"],
+                  correctDir: 1,
+                  explain: "Como Q₂ > 0 está a la derecha de M a 0,30 metros, E₂ apunta hacia −x (izquierda) y vale ≈ 3,00 × 10⁵ Newton/Coulomb."
+                },
+                {
+                  label: "c) A partir de los resultados anteriores, calculá el módulo del campo eléctrico neto en el punto M:",
+                  answer: 0,
+                  tolerance: 1,
+                  unit: "Newton/Coulomb",
+                  explain: "Al tener igual módulo (≈ 3,00 × 10⁵ Newton/Coulomb) y sentidos opuestos (+x y −x), ambos vectores se cancelan: E_neto = 0 Newton/Coulomb."
+                }
+              ]
+            }
+          ]
+        },
+        CT: {
+          label: "Ciencia y Tecnología",
+          desc: "<strong>3.º EMS — Ciencia y Tecnología:</strong> Evaluación orientada al modelado vectorial del campo eléctrico de cargas puntuales, principio de superposición, relación con la fuerza eléctrica y resolución progresiva con esquemas geométricos en unidades del SI (metro/metros, Newton, Coulomb, Newton/Coulomb).",
+          qual: [
+            {
+              q: "1. ¿Qué propiedad caracteriza a la definición operativa de campo eléctrico E en un punto dado por una distribución de cargas puntuales?",
+              options: [
+                "Es independiente del signo y del valor de la carga de prueba q₀ (en el límite de carga de prueba que no perturba el sistema).",
+                "Depende directamente del valor de la carga de prueba utilizada para medirlo.",
+                "Solo existe cuando hay una carga móvil en ese punto."
+              ],
+              correct: 0,
+              explain: "El campo eléctrico es una propiedad del espacio asociada a las cargas fuente (E = F/q₀) e independiente de la carga de prueba."
+            },
+            {
+              q: "2. Si una carga puntual fuente es negativa (−Q), ¿cómo es el sentido del vector campo eléctrico en cualquier punto del espacio respecto a la línea que une el punto con la carga?",
+              options: [
+                "Alejándose radialmente de la carga −Q.",
+                "Apuntando radialmente hacia la carga −Q.",
+                "Tangente a la línea radial en sentido antihorario."
+              ],
+              correct: 1,
+              explain: "Una carga de prueba positiva colocada cerca de −Q es atraída hacia ella, por lo que el campo eléctrico apunta hacia −Q."
+            },
+            {
+              q: "3. Según el principio de superposición, si dos cargas puntuales Q₁ y Q₂ están presentes simultáneamente, ¿cómo se obtiene el campo eléctrico total en un punto P?",
+              options: [
+                "Sumando algebraicamente los módulos |E₁| + |E₂| sin importar la dirección.",
+                "Sumando vectorialmente los campos E₁ y E₂ que cada carga generaría por separado en P.",
+                "Multiplicando los módulos E₁ · E₂."
+              ],
+              correct: 1,
+              explain: "El campo eléctrico es una magnitud vectorial y cumple el principio de superposición: E_total = E₁ + E₂ (suma vectorial)."
+            },
+            {
+              q: "4. Si la distancia r al centro de una carga puntual se reduce a la tercera parte (r / 3), ¿por qué factor queda multiplicado el módulo del campo eléctrico?",
+              options: [
+                "Por 3.",
+                "Por 9.",
+                "Por 1/9."
+              ],
+              correct: 1,
+              explain: "Como E es inversamente proporcional a r², dividir r entre 3 multiplica el módulo del campo por (1/3)⁻² = 9."
+            },
+            {
+              q: "5. En un punto donde el campo eléctrico neto es nulo (E = 0), ¿qué puede afirmarse sobre la fuerza eléctrica que actuaría sobre una carga puntual q colocada exactamente en ese punto?",
+              options: [
+                "Es nula para cualquier carga q colocada en ese punto.",
+                "Es no nula si q es negativa.",
+                "Es igual a k·q/r²."
+              ],
+              correct: 0,
+              explain: "Dado que F = q·E, si E = 0 en ese punto, la fuerza eléctrica sobre cualquier carga puntual situada allí también es nula."
+            }
+          ],
+          prob: [
+            {
+              level: "Nivel 1 · Básico",
+              diagramKey: "ct_p1",
+              q: "6. Sobre una carga puntual q = −4,0 × 10⁻⁶ Coulomb actúa una fuerza eléctrica de módulo 0,20 Newton. ¿Cuál es el módulo del campo eléctrico en ese punto (en Newton/Coulomb)?",
+              answer: 50000,
+              tolerance: 1000,
+              unit: "Newton/Coulomb",
+              explain: "E = F / |q| = 0,20 / (4,0 × 10⁻⁶) = 5,0 × 10⁴ Newton/Coulomb."
+            },
+            {
+              level: "Nivel 2 · Directo",
+              diagramKey: "ct_p2",
+              q: "7. Calculá el módulo del campo eléctrico en el vacío a una distancia r = 0,50 metros de una carga puntual Q = +2,5 × 10⁻⁶ Coulomb (en Newton/Coulomb).",
+              answer: 89900,
+              tolerance: 2500,
+              unit: "Newton/Coulomb",
+              explain: "E = (8,99 × 10⁹ × 2,5 × 10⁻⁶) / (0,50 metros)² = 22475 / 0,25 = 89900 Newton/Coulomb."
+            },
+            {
+              level: "Nivel 3 · Despeje de carga",
+              diagramKey: "ct_p3",
+              q: "8. En un punto P situado a 0,40 metros en el vacío de una carga puntual Q, el módulo del campo eléctrico es 9,0 × 10⁴ Newton/Coulomb. Estimá el valor absoluto de la carga Q (en microCoulomb).",
+              answer: 1.6,
+              tolerance: 0.1,
+              unit: "microCoulomb",
+              explain: "|Q| = E·r² / k = (9,0 × 10⁴ × (0,40 metros)²) / (8,99 × 10⁹) = 14400 / 8,99 × 10⁹ ≈ 1,60 × 10⁻⁶ Coulomb = 1,6 microCoulomb."
+            },
+            {
+              level: "Nivel 4 · Superposición colineal guiada en partes",
+              diagramKey: "ct_p4",
+              q: "9. Sobre el eje x, Q₁ = +4,0 microCoulomb está en x = 0 y Q₂ = −4,0 microCoulomb está en x = 1,0 metro. Determiná el campo eléctrico en el punto medio P (x = 0,50 metros) siguiendo los pasos:",
+              parts: [
+                {
+                  label: "a) Calculá el módulo del campo eléctrico E₁ creado por +Q₁ en el punto P y elegí su sentido:",
+                  answer: 143840,
+                  tolerance: 4500,
+                  unit: "Newton/Coulomb",
+                  dirOptions: ["Hacia +x (derecha)", "Hacia −x (izquierda)"],
+                  correctDir: 0,
+                  explain: "Como +Q₁ > 0 está en x = 0 (a la izquierda de P), su campo en P es saliente hacia +x (derecha) y vale (8,99×10⁹ × 4,0×10⁻⁶)/(0,50 metros)² ≈ 1,44 × 10⁵ Newton/Coulomb."
+                },
+                {
+                  label: "b) Calculá el módulo del campo eléctrico E₂ creado por −Q₂ en el punto P y elegí su sentido:",
+                  answer: 143840,
+                  tolerance: 4500,
+                  unit: "Newton/Coulomb",
+                  dirOptions: ["Hacia +x (derecha)", "Hacia −x (izquierda)"],
+                  correctDir: 0,
+                  explain: "Como −Q₂ < 0 está en x = 1,0 metro (a la derecha de P), su campo apunta hacia la propia carga negativa, es decir, también hacia +x (derecha), con módulo ≈ 1,44 × 10⁵ Newton/Coulomb."
+                },
+                {
+                  label: "c) Combinando ambos vectores en P, calculá el módulo del campo eléctrico neto resultante:",
+                  answer: 287680,
+                  tolerance: 9000,
+                  unit: "Newton/Coulomb",
+                  explain: "Como E₁ y E₂ tienen la misma dirección y el mismo sentido (+x), sus módulos se suman: E_neto = 1,438×10⁵ + 1,438×10⁵ ≈ 2,88 × 10⁵ Newton/Coulomb."
+                }
+              ]
+            },
+            {
+              level: "Nivel 5 · Superposición bidimensional",
+              diagramKey: "ct_p5",
+              q: "10. En el plano, Q₁ = +3,0 microCoulomb está en (0; 0) y Q₂ = +4,0 microCoulomb está en (0; 0,30 metros). Calculá el módulo del campo eléctrico neto en el punto P = (0,40 metros; 0) en Newton/Coulomb.",
+              answer: 296500,
+              tolerance: 9000,
+              unit: "Newton/Coulomb",
+              explain: "E₁ (de Q₁ hacia P, distancia 0,40 metros) tiene módulo 8,99×10⁹×3×10⁻⁶ / (0,40 metros)² ≈ 1,686×10⁵ N/C en +x. E₂ (de Q₂ hacia P, distancia 0,50 metros) tiene módulo 8,99×10⁹×4×10⁻⁶ / (0,50 metros)² ≈ 1,438×10⁵ N/C con componentes E₂x = 1,438×10⁵×(0,4/0,5) = 1,151×10⁵ N/C y E₂y = −1,438×10⁵×(0,3/0,5) = −8,63×10⁴ N/C. Módulo total: √((2,837×10⁵)² + (−8,63×10⁴)²) ≈ 2,97 × 10⁵ Newton/Coulomb."
+            }
+          ]
+        }
+      };
+
+      let currentTrack = "CV";
+      let lastScoreFmt = "0,0";
+      let lastCorrect = 0;
+      let lastTotal = 10;
+
+      const htmlEl = document.documentElement;
+      const btnTheme = document.getElementById("btn-theme");
+      btnTheme.addEventListener("click", () => {
+        const isDark = htmlEl.getAttribute("data-theme") === "dark";
+        htmlEl.setAttribute("data-theme", isDark ? "light" : "dark");
+        btnTheme.textContent = isDark ? "🌙 Modo oscuro" : "☀️ Modo claro";
+      });
+
+      function renderTrack(trackKey) {
+        currentTrack = trackKey;
+        const t = tracks[trackKey];
+
+        document.getElementById("btn-track-cv").classList.toggle("active", trackKey === "CV");
+        document.getElementById("btn-track-ct").classList.toggle("active", trackKey === "CT");
+        document.getElementById("header-meta").textContent =
+          `Orientación activa: ${t.label} · Escala 0 a 10`;
+        document.getElementById("track-description").innerHTML = t.desc;
+
+        const qualRoot = document.getElementById("qual-container");
+        qualRoot.innerHTML = "";
+        t.qual.forEach((item, i) => {
+          const card = document.createElement("div");
+          card.className = "q-card";
+          card.innerHTML = `<div class="q-meta">Cualitativa ${i + 1} de 5</div><div class="q-text">${item.q}</div>`;
+
+          item.options.forEach((opt, oIdx) => {
+            const lbl = document.createElement("label");
+            lbl.className = "opt-label";
+            const inp = document.createElement("input");
+            inp.type = "radio";
+            inp.name = `qual_${trackKey}_${i}`;
+            inp.value = String(oIdx);
+            const span = document.createElement("span");
+            span.textContent = opt;
+            lbl.appendChild(inp);
+            lbl.appendChild(span);
+            card.appendChild(lbl);
+          });
+
+          const fb = document.createElement("div");
+          fb.className = "feedback";
+          fb.id = `fb_qual_${i}`;
+          card.appendChild(fb);
+          qualRoot.appendChild(card);
+        });
+
+        const probRoot = document.getElementById("prob-container");
+        probRoot.innerHTML = "";
+        t.prob.forEach((item, i) => {
+          const card = document.createElement("div");
+          card.className = "q-card";
+          card.innerHTML = `<div class="q-meta">${item.level} · Problema ${i + 1} de 5</div><div class="q-text">${item.q}</div>`;
+
+          const diag = getDiagramSVG(item.diagramKey);
+          if (diag) {
+            const diagWrap = document.createElement("div");
+            diagWrap.className = "diagram-box";
+            diagWrap.innerHTML = `${diag.svg}<div class="diagram-caption">${diag.caption}</div>`;
+            card.appendChild(diagWrap);
+          }
+
+          if (Array.isArray(item.parts)) {
+            item.parts.forEach((part, pIdx) => {
+              const pBox = document.createElement("div");
+              pBox.className = "subpart-block";
+
+              const pTitle = document.createElement("div");
+              pTitle.className = "subpart-title";
+              pTitle.textContent = part.label;
+              pBox.appendChild(pTitle);
+
+              const row = document.createElement("div");
+              row.className = "num-row";
+
+              const inp = document.createElement("input");
+              inp.type = "text";
+              inp.inputMode = "decimal";
+              inp.id = `prob_${i}_part_${pIdx}`;
+              inp.placeholder = "Módulo";
+
+              const unit = document.createElement("span");
+              unit.style.fontWeight = "700";
+              unit.textContent = part.unit;
+
+              row.appendChild(inp);
+              row.appendChild(unit);
+
+              if (Array.isArray(part.dirOptions)) {
+                const sel = document.createElement("select");
+                sel.id = `prob_${i}_dir_${pIdx}`;
+                const defOpt = document.createElement("option");
+                defOpt.value = "";
+                defOpt.textContent = "Seleccioná sentido...";
+                sel.appendChild(defOpt);
+                part.dirOptions.forEach((dTxt, dIdx) => {
+                  const opt = document.createElement("option");
+                  opt.value = String(dIdx);
+                  opt.textContent = dTxt;
+                  sel.appendChild(opt);
+                });
+                row.appendChild(sel);
+              }
+
+              pBox.appendChild(row);
+
+              const fb = document.createElement("div");
+              fb.className = "feedback";
+              fb.id = `fb_prob_${i}_part_${pIdx}`;
+              pBox.appendChild(fb);
+
+              card.appendChild(pBox);
+            });
+          } else {
+            const row = document.createElement("div");
+            row.className = "num-row";
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.inputMode = "decimal";
+            inp.id = `prob_inp_${i}`;
+            inp.placeholder = "Valor numérico";
+            const unit = document.createElement("span");
+            unit.style.fontWeight = "700";
+            unit.textContent = item.unit;
+            row.appendChild(inp);
+            row.appendChild(unit);
+            card.appendChild(row);
+
+            const fb = document.createElement("div");
+            fb.className = "feedback";
+            fb.id = `fb_prob_${i}`;
+            card.appendChild(fb);
+          }
+
+          probRoot.appendChild(card);
+        });
+
+        lastCorrect = 0;
+        lastTotal = 10;
+        lastScoreFmt = "0,0";
+        document.getElementById("score-pill").textContent = "Calificación: 0,0 / 10";
+        document.getElementById("receipt-box").classList.remove("show");
+      }
+
+      function gradeAll() {
+        const t = tracks[currentTrack];
+        let earnedPoints = 0;
+        let correctItems = 0;
+        const totalItems = t.qual.length + t.prob.length;
+
+        t.qual.forEach((item, i) => {
+          const sel = document.querySelector(`input[name="qual_${currentTrack}_${i}"]:checked`);
+          const fb = document.getElementById(`fb_qual_${i}`);
+          const ok = sel && parseInt(sel.value, 10) === item.correct;
+          if (ok) {
+            earnedPoints += 1;
+            correctItems++;
+            fb.className = "feedback show ok";
+            fb.innerHTML = `<strong>Correcto.</strong> ${item.explain}`;
+          } else {
+            fb.className = "feedback show err";
+            fb.innerHTML = `<strong>A revisar.</strong> ${item.explain}`;
+          }
+        });
+
+        t.prob.forEach((item, i) => {
+          if (Array.isArray(item.parts)) {
+            let partsOk = 0;
+            item.parts.forEach((part, pIdx) => {
+              const raw = document.getElementById(`prob_${i}_part_${pIdx}`).value.trim().replace(",", ".");
+              const fb = document.getElementById(`fb_prob_${i}_part_${pIdx}`);
+              const num = Number(raw);
+              const numOk = raw !== "" && !Number.isNaN(num) && Math.abs(num - part.answer) <= part.tolerance;
+
+              let dirOk = true;
+              if (Array.isArray(part.dirOptions)) {
+                const dirVal = document.getElementById(`prob_${i}_dir_${pIdx}`).value;
+                dirOk = dirVal !== "" && parseInt(dirVal, 10) === part.correctDir;
+              }
+
+              if (numOk && dirOk) {
+                partsOk++;
+                fb.className = "feedback show ok";
+                fb.innerHTML = `<strong>Correcto.</strong> ${part.explain}`;
+              } else {
+                fb.className = "feedback show err";
+                fb.innerHTML = `<strong>A revisar.</strong> ${part.explain}`;
+              }
+            });
+            earnedPoints += partsOk / item.parts.length;
+            if (partsOk === item.parts.length) correctItems++;
+          } else {
+            const raw = document.getElementById(`prob_inp_${i}`).value.trim().replace(",", ".");
+            const fb = document.getElementById(`fb_prob_${i}`);
+            const num = Number(raw);
+            const ok = raw !== "" && !Number.isNaN(num) && Math.abs(num - item.answer) <= item.tolerance;
+            if (ok) {
+              earnedPoints += 1;
+              correctItems++;
+              fb.className = "feedback show ok";
+              fb.innerHTML = `<strong>Correcto.</strong> ${item.explain}`;
+            } else {
+              fb.className = "feedback show err";
+              fb.innerHTML = `<strong>A revisar.</strong> ${item.explain}`;
+            }
+          }
+        });
+
+        const score10 = (earnedPoints / totalItems) * CONFIG.maxScore;
+        lastCorrect = correctItems;
+        lastTotal = totalItems;
+        lastScoreFmt = score10.toFixed(1).replace(".", ",");
+        document.getElementById("score-pill").textContent = `Calificación: ${lastScoreFmt} / 10`;
+      }
+
+      document.getElementById("btn-track-cv").addEventListener("click", () => renderTrack("CV"));
+      document.getElementById("btn-track-ct").addEventListener("click", () => renderTrack("CT"));
+      document.getElementById("btn-grade").addEventListener("click", gradeAll);
+      document.getElementById("btn-reset").addEventListener("click", () => renderTrack(currentTrack));
+
+      document.getElementById("btn-generate").addEventListener("click", async () => {
+        const studentName = document.getElementById("student-name").value.trim();
+        if (!studentName) {
+          alert("Escribí tu nombre y apellido antes de generar el comprobante.");
+          return;
+        }
+        gradeAll();
+        const taskCode = urlTask || `CAMPO_3EMS_${currentTrack}`;
+        const groupCode = urlGroup || `3EMS_${currentTrack}`;
+        const timestamp = new Date().toLocaleString("es-UY");
+        const code = `${currentTrack}-${lastCorrect}${lastTotal}-${Math.abs(studentName.length * 73 + lastCorrect * 19).toString(16).toUpperCase().slice(0, 4)}`;
+
+        const payload = {
+          taskId: taskCode,
+          groupId: groupCode,
+          studentName,
+          score: Number(lastScoreFmt.replace(",", ".")),
+          scoreFormatted: lastScoreFmt,
+          correctCount: lastCorrect,
+          totalQuestions: lastTotal,
+          verificationCode: code,
+          timestamp
+        };
+
+        let sent = false;
+        if (CONFIG.endpointUrl) {
+          try {
+            await fetch(CONFIG.endpointUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+            sent = true;
+          } catch (_) {
+            sent = false;
+          }
+        }
+
+        const box = document.getElementById("receipt-box");
+        const note = document.getElementById("status-note");
+        const pre = document.getElementById("receipt-pre");
+        box.classList.add("show");
+
+        if (sent) {
+          note.className = "status-note ok";
+          note.textContent = "Enviado a la planilla y comprobante listo.";
+        } else {
+          note.className = "status-note";
+          note.textContent = "Comprobante generado en modo respaldo (sin endpointUrl configurado).";
+        }
+
+        pre.textContent = [
+          `ORIENTACIÓN: 3.º EMS · ${tracks[currentTrack].label}`,
+          `ACTIVIDAD: ${taskCode} | GRUPO: ${groupCode}`,
+          `ESTUDIANTE: ${studentName}`,
+          `CALIFICACIÓN: ${lastScoreFmt} / 10 (${lastCorrect}/${lastTotal} ítems completos)`,
+          `CÓDIGO DE CIERRE: ${code}`,
+          `FECHA/HORA: ${timestamp}`
+        ].join("\n");
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", async () => {
+        const txt = document.getElementById("receipt-pre").textContent;
+        if (!txt) return;
+        try {
+          await navigator.clipboard.writeText(txt);
+          alert("Comprobante copiado.");
+        } catch (_) {
+          alert("Copiá el texto del comprobante manualmente.");
+        }
+      });
+
+      renderTrack("CV");
+    })();
+  </script>
+</body>
+</html>
