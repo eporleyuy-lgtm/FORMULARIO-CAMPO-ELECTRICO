@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,289 +7,328 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f8fafc;
-      --surface-2: #f1f5f9;
-      --border: #cbd5e1;
+      --bg-card: #f8fafc;
+      --bg-sub: #f1f5f9;
       --text: #0f172a;
-      --muted: #475569;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --primary-soft: #eff6ff;
-      --accent: #0d9488;
-      --ok: #16a34a;
-      --ok-soft: #f0fdf4;
-      --err: #dc2626;
-      --err-soft: #fef2f2;
-      --warn: #d97706;
-      --warn-soft: #fffbeb;
-      --diagram-bg: #ffffff;
-      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-      --radius: 12px;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #dbeafe;
+      --positive: #dc2626;
+      --negative: #2563eb;
+      --field: #0d9488;
+      --velocity: #d97706;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --divider: #1e293b;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
-    [data-theme="dark"] {
+    body.dark {
       --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
-      --border: #475569;
+      --bg-card: #1e293b;
+      --bg-sub: #273549;
       --text: #f8fafc;
-      --muted: #cbd5e1;
-      --primary: #60a5fa;
-      --primary-hover: #93c5fd;
-      --primary-soft: #1e3a8a;
-      --accent: #2dd4bf;
+      --text-muted: #cbd5e1;
+      --border: #475569;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: #1e3a8a;
+      --positive: #f87171;
+      --negative: #60a5fa;
+      --field: #2dd4bf;
+      --velocity: #fbbf24;
       --ok: #4ade80;
-      --ok-soft: #052e16;
-      --err: #f87171;
-      --err-soft: #450a0a;
-      --warn: #fbbf24;
-      --warn-soft: #451a03;
-      --diagram-bg: #0b1120;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --ok-bg: #14532d;
+      --err: #fca5a5;
+      --err-bg: #7f1d1d;
+      --divider: #94a3b8;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* Notación vectorial en HTML mediante CSS (sin caracteres Unicode combinantes) */
+    .vec {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+      font-weight: 600;
+      padding-top: 0.22em;
+      margin: 0 0.08em;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.34em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: normal;
+      font-size: 0.72em;
+      line-height: 1;
     }
 
     header {
-      background: var(--surface);
-      border-bottom: 2px solid var(--border);
-      padding: 0.9rem 1.25rem;
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--border);
+      padding: 0.75rem 1.25rem;
       box-shadow: var(--shadow);
     }
 
     .header-inner {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 0.75rem;
     }
 
-    .header-inner h1 {
+    .header-title h1 {
       font-size: 1.22rem;
-      font-weight: 800;
-      color: var(--primary);
+      font-weight: 700;
+      color: var(--text);
     }
 
-    .header-inner p {
-      font-size: 0.85rem;
-      color: var(--muted);
+    .header-title p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 500;
     }
 
-    button {
-      cursor: pointer;
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .orient-select {
       font-family: inherit;
       font-size: 0.9rem;
       font-weight: 600;
+      min-height: 42px;
+      padding: 0.4rem 0.75rem;
       border-radius: 8px;
       border: 1.5px solid var(--border);
-      background: var(--surface-2);
+      background-color: var(--bg);
       color: var(--text);
-      padding: 0.5rem 0.9rem;
+      cursor: pointer;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 0.5rem 0.95rem;
       min-height: 42px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
       transition: all 0.15s ease;
     }
 
     button:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: var(--primary-soft);
+      border-color: var(--accent);
+      background-color: var(--bg-sub);
     }
 
-    button.btn-primary {
-      background: var(--primary);
+    button.primary {
+      background-color: var(--accent);
       color: #ffffff;
-      border-color: var(--primary);
+      border-color: var(--accent);
     }
-    [data-theme="dark"] button.btn-primary { color: #0f172a; }
-    button.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
-    button.btn-ok {
-      background: var(--ok);
-      color: #ffffff;
-      border-color: var(--ok);
+    body.dark button.primary {
+      color: #0f172a;
     }
-    [data-theme="dark"] button.btn-ok { color: #052e16; }
+
+    button.primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
 
     main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 1.25rem 1rem 3rem;
+      max-width: 1040px;
+      margin: 1.15rem auto 3rem auto;
+      padding: 0 1.25rem;
     }
 
-    .track-bar {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.9rem 1.1rem;
-      margin-bottom: 1.25rem;
+    .meta-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
       box-shadow: var(--shadow);
     }
 
-    .track-buttons {
+    .meta-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
+      font-size: 0.88rem;
     }
 
-    .track-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-    [data-theme="dark"] .track-btn.active { color: #0f172a; }
-
-    .score-pill {
-      background: var(--primary);
-      color: #ffffff;
-      font-weight: 800;
-      padding: 0.4rem 0.9rem;
+    .meta-chip {
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      font-size: 0.95rem;
+      padding: 0.25rem 0.75rem;
+      font-weight: 600;
     }
-    [data-theme="dark"] .score-pill { color: #0f172a; }
 
-    .info-box {
-      background: var(--primary-soft);
-      border: 1.5px solid var(--primary);
-      border-left: 5px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 0.85rem 1rem;
-      margin-bottom: 1.4rem;
+    .scope-banner {
+      background-color: var(--bg-sub);
+      border-left: 4px solid var(--accent);
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1.25rem;
       font-size: 0.92rem;
     }
 
     .block-heading {
       font-size: 1.08rem;
       font-weight: 800;
-      color: var(--primary);
-      margin: 1.5rem 0 0.8rem;
+      color: var(--accent);
+      margin: 1.4rem 0 0.85rem;
       padding-bottom: 0.35rem;
       border-bottom: 2px solid var(--border);
     }
 
-    .q-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.15rem;
-      margin-bottom: 0.95rem;
+    .question-box {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
       box-shadow: var(--shadow);
     }
 
     .q-meta {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 0.3rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
     }
 
-    .q-text {
+    .q-badge {
+      font-size: 0.78rem;
       font-weight: 700;
-      font-size: 0.97rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .q-badge.level {
+      background-color: var(--bg-sub);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 0.98rem;
       margin-bottom: 0.75rem;
     }
 
-    .diagram-box {
-      background: var(--diagram-bg);
+    .q-diagram-wrap {
+      margin: 0.65rem 0 0.9rem 0;
+      background-color: var(--bg);
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 0.5rem;
-      margin-bottom: 0.85rem;
+      border-radius: 8px;
+      padding: 0.75rem;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    .diagram-box svg {
+    .q-diagram-wrap svg {
       width: 100%;
       max-width: 460px;
       height: auto;
       display: block;
     }
 
-    .diagram-caption {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 0.25rem;
+    .q-diagram-cap {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
       text-align: center;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
     }
 
     .opt-label {
       display: flex;
       align-items: flex-start;
-      gap: 0.6rem;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
+      gap: 0.65rem;
+      padding: 0.7rem 0.85rem;
       border-radius: 8px;
-      padding: 0.6rem 0.85rem;
-      margin-bottom: 0.45rem;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
       cursor: pointer;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .opt-label:hover {
-      border-color: var(--primary);
+      border-color: var(--accent);
+      background-color: var(--bg-sub);
     }
 
-    .opt-label input {
-      margin-top: 0.2rem;
-      accent-color: var(--primary);
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
+    .opt-label input[type="radio"] {
+      margin-top: 0.22rem;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
-    .num-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem;
+    .opt-label.correct {
+      background-color: var(--ok-bg);
+      border-color: var(--ok);
+      font-weight: 600;
     }
 
-    .num-row input, .num-row select {
-      min-height: 42px;
-      padding: 0.5rem 0.75rem;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.93rem;
-      font-family: inherit;
-    }
-
-    .num-row input {
-      width: 175px;
+    .opt-label.incorrect {
+      background-color: var(--err-bg);
+      border-color: var(--err);
     }
 
     .subpart-block {
-      background: var(--bg);
+      background-color: var(--bg);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--field);
       border-radius: 8px;
       padding: 0.75rem 0.9rem;
       margin-top: 0.65rem;
@@ -301,148 +340,343 @@
       margin-bottom: 0.5rem;
     }
 
-    .feedback {
-      margin-top: 0.6rem;
-      padding: 0.6rem 0.8rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      display: none;
-    }
-
-    .feedback.show { display: block; }
-    .feedback.ok { background: var(--ok-soft); border: 1.5px solid var(--ok); }
-    .feedback.err { background: var(--err-soft); border: 1.5px solid var(--err); }
-
-    .actions-bar {
+    .num-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.65rem;
-      margin-top: 1.25rem;
+      align-items: center;
+      gap: 0.6rem;
     }
 
-    .closure-card {
-      margin-top: 1.75rem;
-      background: var(--surface);
-      border: 2px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      box-shadow: var(--shadow);
-    }
-
-    .closure-card h2 {
-      font-size: 1.08rem;
-      color: var(--primary);
-      margin-bottom: 0.4rem;
-    }
-
-    .student-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      margin: 0.8rem 0;
-    }
-
-    .student-row input {
-      flex: 1 1 220px;
+    .num-row input[type="text"],
+    .num-row select {
       min-height: 42px;
       padding: 0.5rem 0.75rem;
       border-radius: 8px;
       border: 1.5px solid var(--border);
-      background: var(--bg);
+      background-color: var(--bg-card);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       font-family: inherit;
     }
 
-    .receipt-box {
+    .num-row input[type="text"] {
+      width: 185px;
+    }
+
+    .num-row input[type="text"]:focus,
+    .num-row select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .feedback-msg {
+      margin-top: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
       display: none;
-      margin-top: 0.9rem;
-      background: var(--bg);
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.ok {
+      background-color: var(--ok-bg);
+      border-left: 4px solid var(--ok);
+    }
+
+    .feedback-msg.err {
+      background-color: var(--err-bg);
+      border-left: 4px solid var(--err);
+    }
+
+    hr.q-divider {
+      border: 0;
+      height: 4px;
+      background-color: var(--divider);
+      margin: 1.15rem 0;
+      border-radius: 2px;
+    }
+
+    .submit-card {
+      margin-top: 1.5rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .comprobante-card {
+      margin-top: 1.25rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .comprobante-card.visible {
+      display: block;
+    }
+
+    .score-big {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .code-box {
+      display: inline-block;
+      margin-top: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      user-select: all;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-card h2 {
+      font-size: 1.18rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .field-lbl {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .field-lbl input,
+    .field-lbl select {
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .guide-section {
+      background-color: var(--bg-card);
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      padding: 0.85rem;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.91rem;
     }
 
-    .receipt-box.show { display: block; }
-
-    .status-note {
-      padding: 0.55rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 0.65rem;
-      background: var(--warn-soft);
-      border: 1px solid var(--warn);
+    .guide-section h3 {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
     }
 
-    .status-note.ok {
-      background: var(--ok-soft);
-      border-color: var(--ok);
+    .guide-section ul {
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
     }
 
-    pre.receipt-pre {
-      white-space: pre-wrap;
-      font-family: ui-monospace, Menlo, monospace;
-      font-size: 0.84rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.75rem;
-      margin-bottom: 0.7rem;
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
     }
   </style>
 </head>
 <body>
+  <!-- Ventana emergente previa al ingreso -->
+  <div class="modal-backdrop" id="identModal" role="dialog" aria-modal="true" aria-labelledby="identTitle">
+    <div class="modal-card">
+      <div style="font-size:0.86rem; font-weight:700; color:var(--accent); margin-bottom:0.2rem;">
+        Prof. Ernesto Medeiros · Física
+      </div>
+      <h2 id="identTitle">Bienvenido · Identificación previa al formulario</h2>
+      <p>
+        Completa tus datos si ingresas desde CREA o Google Classroom, o elige <strong>Entrar sin registrar</strong> para explorar el formulario de inmediato.
+      </p>
+      <div class="form-grid">
+        <label class="field-lbl">
+          Nombre y apellido
+          <input type="text" id="inputNombre" placeholder="Ej.: Martín Sosa" />
+        </label>
+        <label class="field-lbl">
+          Grupo / Curso
+          <input type="text" id="inputGrupo" placeholder="Ej.: 3.º CV" />
+        </label>
+        <label class="field-lbl">
+          Orientación
+          <select id="modalOrient">
+            <option value="Ciencias de la Vida">Ciencias de la Vida</option>
+            <option value="Ciencia y Tecnología">Ciencia y Tecnología</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnSaltar">Entrar sin registrar</button>
+        <button type="button" class="primary" id="btnGuardarIdent">Ingresar al formulario</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ventana emergente de guía para docentes -->
+  <div class="modal-backdrop" id="docenteModal" role="dialog" aria-modal="true" aria-labelledby="docenteTitle">
+    <div class="modal-card">
+      <div style="font-size:0.86rem; font-weight:700; color:var(--accent); margin-bottom:0.2rem;">
+        Espacio docente · Prof. Ernesto Medeiros
+      </div>
+      <h2 id="docenteTitle">Enfoque didáctico y forma de uso en el aula</h2>
+      <p>
+        Recurso diseñado para el trabajo en clase y la evaluación formativa o de cierre en Educación Media Superior (escala de 0 a 10, 10 ítems).
+      </p>
+
+      <div class="guide-section">
+        <h3>Enfoque realizado en el formulario</h3>
+        <ul>
+          <li><strong>Progresión conceptual y de cálculo:</strong> Incluye 5 preguntas cualitativas y 5 problemas con esquema visual en orden creciente de dificultad (incluyendo superposición guiada por partes).</li>
+          <li><strong>Adaptación por orientación:</strong> En <em>Ciencias de la Vida</em> enfatiza el significado físico, líneas de campo y superposición colineal simétrica; en <em>Ciencia y Tecnología</em> profundiza en superposición colineal y bidimensional.</li>
+          <li><strong>Notación y unidades del SI:</strong> Se emplean unidades del SI (metro/metros, Newton, Coulomb, Newton/Coulomb, microCoulomb) y notación vectorial clara (<span class="vec">E</span>, <span class="vec">F</span>).</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h3>Cómo se usa en clase, CREA y Classroom</h3>
+        <ul>
+          <li><strong>Acceso abierto o guiado:</strong> La ventana inicial permite entrar con o sin registro; desde el encabezado puedes cambiar la orientación o editar datos en cualquier momento.</li>
+          <li><strong>Parámetros por URL:</strong> Puedes pasar <code>nombre</code>, <code>curso</code>, <code>grupo</code>, <code>orientacion</code>, <code>actividad</code>, <code>tarea</code>, <code>courseId</code> y <code>courseWorkId</code> desde CREA o Classroom.</li>
+          <li><strong>Respaldo, comprobante y ticket en PDF:</strong> Al calificar, se envía el registro a la planilla conectada por Apps Script, se genera el código de comprobante y se descarga el <strong>ticket en PDF</strong> con los esquemas, consignas, respuestas y retroalimentación.</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="primary" id="btnCerrarDocente">Cerrar guía</button>
+      </div>
+    </div>
+  </div>
+
   <header>
     <div class="header-inner">
-      <div>
-        <h1>Campo Eléctrico de Cargas Puntuales · 3.º EMS</h1>
-        <p id="header-meta">Orientación activa: Ciencias de la Vida · Escala 0 a 10</p>
+      <div class="header-title">
+        <h1 id="mainTitle">Campo Eléctrico de Cargas Puntuales (10 ítems)</h1>
+        <p id="headerSub">Física · 3.º EMS · Ciencias de la Vida · Liceo I.P.O.L.L. · Prof. Ernesto Medeiros</p>
       </div>
-      <button type="button" id="btn-theme">🌙 Modo oscuro</button>
+      <div class="header-actions">
+        <select id="selOrient" class="orient-select" aria-label="Orientación">
+          <option value="Ciencias de la Vida" selected>Ciencias de la Vida</option>
+          <option value="Ciencia y Tecnología">Ciencia y Tecnología</option>
+        </select>
+        <button type="button" id="btnDocente">👩‍🏫 Guía docente</button>
+        <button type="button" id="btnTheme">🌙 Modo oscuro</button>
+      </div>
     </div>
   </header>
 
   <main>
-    <div class="track-bar">
-      <div class="track-buttons" role="group" aria-label="Seleccionar orientación de 3.º EMS">
-        <button type="button" class="track-btn active" id="btn-track-cv" data-track="CV">
-          3.º EMS · Ciencias de la Vida
-        </button>
-        <button type="button" class="track-btn" id="btn-track-ct" data-track="CT">
-          3.º EMS · Ciencia y Tecnología
-        </button>
+    <div class="meta-bar">
+      <div class="meta-tags">
+        <span class="meta-chip">Estudiante: <span id="chipEstudiante">Exploración libre</span></span>
+        <span class="meta-chip">Curso: <span id="chipCurso">3.º EMS</span></span>
+        <span class="meta-chip">Grupo: <span id="chipGrupo">3.º CV</span></span>
+        <span class="meta-chip">Escala: <strong>0 a 10</strong></span>
+        <span class="meta-chip" id="chipActividadWrap" style="display:none;">Actividad: <span id="chipActividad"></span></span>
+        <span class="meta-chip" id="chipTareaWrap" style="display:none;">Tarea: <span id="chipTarea"></span></span>
       </div>
-      <div class="score-pill" id="score-pill">Calificación: 0,0 / 10</div>
+      <button type="button" id="btnEditarIdent">✏️ Datos / Grupo</button>
     </div>
 
-    <div class="info-box" id="track-description"></div>
+    <div class="scope-banner" id="scopeBanner"></div>
 
-    <h2 class="block-heading">Parte I · Preguntas cualitativas (5 ítems)</h2>
-    <div id="qual-container"></div>
+    <form id="evalForm" novalidate>
+      <h2 class="block-heading">Parte I · Preguntas cualitativas (5 ítems)</h2>
+      <div id="qualContainer"></div>
 
-    <h2 class="block-heading">Parte II · Problemas con esquema visual en orden creciente de dificultad (5 ítems)</h2>
-    <div id="prob-container"></div>
+      <h2 class="block-heading">Parte II · Problemas con esquema visual en orden creciente de dificultad (5 ítems)</h2>
+      <div id="probContainer"></div>
 
-    <div class="actions-bar">
-      <button type="button" class="btn-primary" id="btn-grade">Calificar evaluación</button>
-      <button type="button" id="btn-reset">Limpiar respuestas</button>
-    </div>
-
-    <section class="closure-card">
-      <h2>Cierre y envío de calificación</h2>
-      <p style="font-size:0.9rem; color:var(--muted);">
-        Pulsá <strong>Calificar evaluación</strong>, completá tu nombre y el correo electrónico con el que estás inscrito en Classroom, y enviá tu resultado.
-      </p>
-      <div class="student-row">
-        <input type="text" id="student-name" placeholder="Nombre y apellido del estudiante" />
-        <input type="email" id="student-email" placeholder="Correo electrónico (el mismo de Classroom)" />
-        <button type="button" class="btn-primary" id="btn-generate">Registrar y generar comprobante</button>
+      <div class="submit-card">
+        <div>
+          <strong>Calificar evaluación y generar comprobante</strong>
+          <div style="font-size:0.88rem; color:var(--text-muted);">
+            Calcula la nota en escala de 0 a 10, envía el registro a la planilla, genera el código para Classroom o CREA y habilita el ticket de salida en PDF con esquemas y retroalimentación.
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+          <button type="button" id="btnLimpiar">Limpiar</button>
+          <button type="submit" class="primary" id="btnCalificar">Calificar evaluación</button>
+        </div>
       </div>
-      <div class="receipt-box" id="receipt-box">
-        <div class="status-note" id="status-note"></div>
-        <pre class="receipt-pre" id="receipt-pre"></pre>
-        <button type="button" class="btn-ok" id="btn-copy">Copiar comprobante</button>
+    </form>
+
+    <section class="comprobante-card" id="comprobanteCard" aria-live="polite">
+      <div class="score-big" id="notaFinal">Calificación: 0,0 / 10</div>
+      <p id="resumenAciertos" style="margin-top:0.25rem; font-size:0.94rem;"></p>
+
+      <div style="margin-top:0.75rem;">
+        <strong>Código de comprobante para Classroom o CREA:</strong><br />
+        <span class="code-box" id="codigoCierre">---</span>
+      </div>
+      <div id="estadoPlanilla" style="margin-top:0.4rem; font-size:0.85rem; color:var(--text-muted);"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1rem;">
+        <button type="button" id="btnCopiarCodigo">📋 Copiar código</button>
+        <button type="button" class="primary" id="btnDescargarPDF">📄 Descargar ticket en PDF</button>
       </div>
     </section>
   </main>
@@ -451,10 +685,8 @@
     (function () {
       "use strict";
 
-      const CONFIG = {
-        endpointUrl: "https://script.google.com/macros/s/AKfycbzh0HDCTWxeFEWu75b0Ttgvred8sWrW0BNKoS1i2D7zXbHXtFAJyCCw9ngTh7aYOQo/exec",
-        maxScore: 10
-      };
+      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzh0HDCTWxeFEWu75b0Ttgvred8sWrW0BNKoS1i2D7zXbHXtFAJyCCw9ngTh7aYOQo/exec";
+      const MAX_SCORE = 10;
 
       const params = new URLSearchParams(window.location.search);
       const urlTask = (params.get("tarea") || "").trim();
@@ -462,6 +694,57 @@
       const urlCourseId = (params.get("courseId") || "").trim();
       const urlCourseWorkId = (params.get("courseWorkId") || "").trim();
 
+      function normalizeOrientParam(raw) {
+        const val = String(raw || "").trim().toLowerCase();
+        if (val === "ct" || val.includes("tecnolog")) return "Ciencia y Tecnología";
+        return "Ciencias de la Vida";
+      }
+
+      const rawOrient = params.get("orientacion");
+      const defaultOrient = rawOrient ? normalizeOrientParam(rawOrient) : "Ciencias de la Vida";
+      const defaultGrupo = urlGroup || (defaultOrient === "Ciencia y Tecnología" ? "3.º CT" : "3.º CV");
+
+      const state = {
+        nombre: params.get("nombre") || params.get("estudiante") || params.get("alumno") || "",
+        curso: params.get("curso") || "3.º EMS",
+        grupo: defaultGrupo,
+        orientacion: defaultOrient,
+        actividad: params.get("actividad") || urlTask || "Campo Eléctrico de Cargas Puntuales",
+        tarea: urlTask
+      };
+
+      let lastResult = null;
+      const renderedChoices = {};
+
+      /* ================= TEMA Y ORIENTACIÓN ================= */
+      const btnTheme = document.getElementById("btnTheme");
+      btnTheme.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        const dark = document.body.classList.contains("dark");
+        btnTheme.textContent = dark ? "☀️ Modo claro" : "🌙 Modo oscuro";
+      });
+
+      const selOrient = document.getElementById("selOrient");
+      const modalOrient = document.getElementById("modalOrient");
+
+      function isCienciaY Tecnologia() {
+        return state.orientacion.toLowerCase().includes("tecnolog");
+      }
+
+      function getTrackKey() {
+        return isCienciaYTecnologia() ? "CT" : "CV";
+      }
+
+      function syncOrientacion(valor) {
+        const match = Array.from(selOrient.options).find(
+          (o) => o.value.toLowerCase() === String(valor).toLowerCase()
+        );
+        state.orientacion = match ? match.value : normalizeOrientParam(valor);
+        selOrient.value = state.orientacion;
+        modalOrient.value = state.orientacion;
+      }
+
+      /* ================= ESQUEMAS VECTORIALES SVG ================= */
       function getDiagramSVG(key) {
         const defs = `
           <defs>
@@ -493,7 +776,6 @@
               <text x="232" y="54" fill="#d97706" font-style="italic" font-weight="bold" font-size="15">F→</text>
             </svg>`
           },
-
           cv_p2: {
             caption: "Esquema: carga puntual positiva +Q y punto P ubicado a una distancia r.",
             svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga puntual positiva y punto P">
@@ -510,7 +792,6 @@
               <text x="195" y="114" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r</text>
             </svg>`
           },
-
           cv_p3: {
             caption: "Esquema: carga puntual negativa −Q y punto P ubicado a una distancia r.",
             svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga puntual negativa y punto P">
@@ -527,7 +808,6 @@
               <text x="205" y="114" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r</text>
             </svg>`
           },
-
           cv_p4: {
             caption: "Esquema: conocidos +Q y el módulo de E en P, se busca la distancia de separación r.",
             svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Despeje de distancia r desde carga positiva">
@@ -544,25 +824,20 @@
               <text x="195" y="115" fill="#d97706" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r = ?</text>
             </svg>`
           },
-
           cv_p5: {
             caption: "Esquema geométrico: dos cargas positivas Q₁ y Q₂ separadas una distancia r, y el punto medio M.",
             svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Dos cargas positivas y punto medio sin vectores">
               ${defs}
               <line x1="40" y1="65" x2="385" y2="65" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
               <text x="392" y="69" fill="currentColor" font-style="italic" font-size="13">+x</text>
-
               <circle cx="80" cy="65" r="17" fill="#dc2626"/>
               <text x="80" y="70" fill="#ffffff" font-weight="bold" font-size="16" text-anchor="middle">+</text>
               <text x="80" y="37" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">+Q₁</text>
-
               <circle cx="340" cy="65" r="17" fill="#dc2626"/>
               <text x="340" y="70" fill="#ffffff" font-weight="bold" font-size="16" text-anchor="middle">+</text>
               <text x="340" y="37" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">+Q₂</text>
-
               <circle cx="210" cy="65" r="5" fill="currentColor"/>
               <text x="210" y="47" fill="currentColor" font-weight="bold" font-size="13" text-anchor="middle">M</text>
-
               <line x1="80" y1="98" x2="210" y2="98" stroke="currentColor" stroke-width="1.4"/>
               <line x1="210" y1="98" x2="340" y2="98" stroke="currentColor" stroke-width="1.4"/>
               <line x1="80" y1="92" x2="80" y2="104" stroke="currentColor" stroke-width="1.4"/>
@@ -572,7 +847,6 @@
               <text x="275" y="116" fill="currentColor" font-style="italic" font-size="13" text-anchor="middle">r/2</text>
             </svg>`
           },
-
           ct_p1: {
             caption: "Esquema: carga puntual negativa q; la fuerza F tiene sentido opuesto al campo eléctrico E.",
             svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga negativa en campo eléctrico">
@@ -588,7 +862,6 @@
               <text x="184" y="54" fill="#d97706" font-style="italic" font-weight="bold" font-size="15">←F</text>
             </svg>`
           },
-
           ct_p2: {
             caption: "Esquema: carga fuente +Q y punto P situado a una distancia r.",
             svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Carga puntual positiva y punto P">
@@ -605,7 +878,6 @@
               <text x="195" y="114" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r</text>
             </svg>`
           },
-
           ct_p3: {
             caption: "Esquema: conocidos la distancia r y el módulo del campo E en P, se despeja |Q|.",
             svg: `<svg viewBox="0 0 420 130" role="img" aria-label="Despeje de carga fuente Q">
@@ -622,30 +894,25 @@
               <text x="195" y="114" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">r</text>
             </svg>`
           },
-
           ct_p4: {
             caption: "Esquema geométrico: cargas +Q₁ en x = 0 y −Q₂ en x = 1,0 metro; punto de estudio P en x = 0,50 metros.",
             svg: `<svg viewBox="0 0 420 135" role="img" aria-label="Disposición colineal de dos cargas y punto medio sin vectores">
               ${defs}
               <line x1="40" y1="68" x2="385" y2="68" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
               <text x="392" y="72" fill="currentColor" font-style="italic" font-size="13">+x</text>
-
               <circle cx="80" cy="68" r="17" fill="#dc2626"/>
               <text x="80" y="73" fill="#ffffff" font-weight="bold" font-size="16" text-anchor="middle">+</text>
               <text x="80" y="39" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">+Q₁</text>
               <text x="80" y="106" fill="currentColor" font-size="12" text-anchor="middle">x = 0</text>
-
               <circle cx="210" cy="68" r="5" fill="currentColor"/>
               <text x="210" y="48" fill="currentColor" font-weight="bold" font-size="13" text-anchor="middle">P</text>
               <text x="210" y="106" fill="currentColor" font-size="12" text-anchor="middle">x = 0,50 m</text>
-
               <circle cx="340" cy="68" r="17" fill="#2563eb"/>
               <text x="340" y="73" fill="#ffffff" font-weight="bold" font-size="17" text-anchor="middle">−</text>
               <text x="340" y="39" fill="currentColor" font-style="italic" font-weight="bold" font-size="14" text-anchor="middle">−Q₂</text>
               <text x="340" y="106" fill="currentColor" font-size="12" text-anchor="middle">x = 1,0 m</text>
             </svg>`
           },
-
           ct_p5: {
             caption: "Esquema geométrico: Q₁ en (0; 0), Q₂ en (0; 0,30 metros) y punto P en (0,40 metros; 0).",
             svg: `<svg viewBox="0 0 420 195" role="img" aria-label="Disposición triangular en el plano xy sin vectores">
@@ -654,17 +921,13 @@
               <line x1="80" y1="155" x2="80" y2="20" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
               <text x="373" y="159" fill="currentColor" font-style="italic" font-size="13">x</text>
               <text x="69" y="24" fill="currentColor" font-style="italic" font-size="13">y</text>
-
               <line x1="80" y1="50" x2="265" y2="155" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
-
               <circle cx="80" cy="50" r="14" fill="#dc2626"/>
               <text x="80" y="55" fill="#ffffff" font-weight="bold" font-size="15" text-anchor="middle">+</text>
               <text x="45" y="54" fill="currentColor" font-style="italic" font-weight="bold" font-size="13" text-anchor="middle">+Q₂</text>
-
               <circle cx="80" cy="155" r="14" fill="#dc2626"/>
               <text x="80" y="160" fill="#ffffff" font-weight="bold" font-size="15" text-anchor="middle">+</text>
               <text x="45" y="160" fill="currentColor" font-style="italic" font-weight="bold" font-size="13" text-anchor="middle">+Q₁</text>
-
               <circle cx="265" cy="155" r="5" fill="currentColor"/>
               <text x="265" y="177" fill="currentColor" font-weight="bold" font-size="13" text-anchor="middle">P (0,40 m; 0)</text>
               <text x="172" y="173" fill="currentColor" font-size="12" text-anchor="middle">0,40 metros</text>
@@ -676,6 +939,7 @@
         return diagrams[key] || null;
       }
 
+      /* ================= CONSIGNAS POR ORIENTACIÓN ================= */
       const tracks = {
         CV: {
           label: "Ciencias de la Vida",
@@ -931,178 +1195,270 @@
         }
       };
 
-      let currentTrack = "CV";
-      let lastScoreFmt = "0,0";
-      let lastCorrect = 0;
-      let lastTotal = 10;
+      function refreshHeaderMeta() {
+        const track = tracks[getTrackKey()];
+        document.getElementById("mainTitle").textContent =
+          `Campo Eléctrico de Cargas Puntuales (${track.qual.length + track.prob.length} ítems)`;
+        document.getElementById("chipEstudiante").textContent = state.nombre.trim() || "Exploración libre";
+        document.getElementById("chipCurso").textContent = state.curso;
+        document.getElementById("chipGrupo").textContent = state.grupo;
+        document.getElementById("headerSub").textContent =
+          `Física · ${state.curso} · ${state.orientacion} · Liceo I.P.O.L.L. · Prof. Ernesto Medeiros`;
+        document.getElementById("scopeBanner").innerHTML = track.desc;
 
-      const htmlEl = document.documentElement;
-      const btnTheme = document.getElementById("btn-theme");
-      btnTheme.addEventListener("click", () => {
-        const isDark = htmlEl.getAttribute("data-theme") === "dark";
-        htmlEl.setAttribute("data-theme", isDark ? "light" : "dark");
-        btnTheme.textContent = isDark ? "🌙 Modo oscuro" : "☀️ Modo claro";
-      });
-
-      function renderTrack(trackKey) {
-        currentTrack = trackKey;
-        const t = tracks[trackKey];
-
-        document.getElementById("btn-track-cv").classList.toggle("active", trackKey === "CV");
-        document.getElementById("btn-track-ct").classList.toggle("active", trackKey === "CT");
-        document.getElementById("header-meta").textContent =
-          `Orientación activa: ${t.label} · Escala 0 a 10`;
-        document.getElementById("track-description").innerHTML = t.desc;
-
-        const qualRoot = document.getElementById("qual-container");
-        qualRoot.innerHTML = "";
-        t.qual.forEach((item, i) => {
-          const card = document.createElement("div");
-          card.className = "q-card";
-          card.innerHTML = `<div class="q-meta">Cualitativa ${i + 1} de 5</div><div class="q-text">${item.q}</div>`;
-
-          item.options.forEach((opt, oIdx) => {
-            const lbl = document.createElement("label");
-            lbl.className = "opt-label";
-            const inp = document.createElement("input");
-            inp.type = "radio";
-            inp.name = `qual_${trackKey}_${i}`;
-            inp.value = String(oIdx);
-            const span = document.createElement("span");
-            span.textContent = opt;
-            lbl.appendChild(inp);
-            lbl.appendChild(span);
-            card.appendChild(lbl);
-          });
-
-          const fb = document.createElement("div");
-          fb.className = "feedback";
-          fb.id = `fb_qual_${i}`;
-          card.appendChild(fb);
-          qualRoot.appendChild(card);
-        });
-
-        const probRoot = document.getElementById("prob-container");
-        probRoot.innerHTML = "";
-        t.prob.forEach((item, i) => {
-          const card = document.createElement("div");
-          card.className = "q-card";
-          card.innerHTML = `<div class="q-meta">${item.level} · Problema ${i + 1} de 5</div><div class="q-text">${item.q}</div>`;
-
-          const diag = getDiagramSVG(item.diagramKey);
-          if (diag) {
-            const diagWrap = document.createElement("div");
-            diagWrap.className = "diagram-box";
-            diagWrap.innerHTML = `${diag.svg}<div class="diagram-caption">${diag.caption}</div>`;
-            card.appendChild(diagWrap);
-          }
-
-          if (Array.isArray(item.parts)) {
-            item.parts.forEach((part, pIdx) => {
-              const pBox = document.createElement("div");
-              pBox.className = "subpart-block";
-
-              const pTitle = document.createElement("div");
-              pTitle.className = "subpart-title";
-              pTitle.textContent = part.label;
-              pBox.appendChild(pTitle);
-
-              const row = document.createElement("div");
-              row.className = "num-row";
-
-              const inp = document.createElement("input");
-              inp.type = "text";
-              inp.inputMode = "decimal";
-              inp.id = `prob_${i}_part_${pIdx}`;
-              inp.placeholder = "Módulo";
-
-              const unit = document.createElement("span");
-              unit.style.fontWeight = "700";
-              unit.textContent = part.unit;
-
-              row.appendChild(inp);
-              row.appendChild(unit);
-
-              if (Array.isArray(part.dirOptions)) {
-                const sel = document.createElement("select");
-                sel.id = `prob_${i}_dir_${pIdx}`;
-                const defOpt = document.createElement("option");
-                defOpt.value = "";
-                defOpt.textContent = "Seleccioná sentido...";
-                sel.appendChild(defOpt);
-                part.dirOptions.forEach((dTxt, dIdx) => {
-                  const opt = document.createElement("option");
-                  opt.value = String(dIdx);
-                  opt.textContent = dTxt;
-                  sel.appendChild(opt);
-                });
-                row.appendChild(sel);
-              }
-
-              pBox.appendChild(row);
-
-              const fb = document.createElement("div");
-              fb.className = "feedback";
-              fb.id = `fb_prob_${i}_part_${pIdx}`;
-              pBox.appendChild(fb);
-
-              card.appendChild(pBox);
-            });
-          } else {
-            const row = document.createElement("div");
-            row.className = "num-row";
-            const inp = document.createElement("input");
-            inp.type = "text";
-            inp.inputMode = "decimal";
-            inp.id = `prob_inp_${i}`;
-            inp.placeholder = "Valor numérico";
-            const unit = document.createElement("span");
-            unit.style.fontWeight = "700";
-            unit.textContent = item.unit;
-            row.appendChild(inp);
-            row.appendChild(unit);
-            card.appendChild(row);
-
-            const fb = document.createElement("div");
-            fb.className = "feedback";
-            fb.id = `fb_prob_${i}`;
-            card.appendChild(fb);
-          }
-
-          probRoot.appendChild(card);
-        });
-
-        lastCorrect = 0;
-        lastTotal = 10;
-        lastScoreFmt = "0,0";
-        document.getElementById("score-pill").textContent = "Calificación: 0,0 / 10";
-        document.getElementById("receipt-box").classList.remove("show");
+        if (state.actividad) {
+          document.getElementById("chipActividadWrap").style.display = "";
+          document.getElementById("chipActividad").textContent = state.actividad;
+        }
+        if (state.tarea) {
+          document.getElementById("chipTareaWrap").style.display = "";
+          document.getElementById("chipTarea").textContent = state.tarea;
+        }
       }
 
-      function gradeAll() {
-        const t = tracks[currentTrack];
+      syncOrientacion(state.orientacion);
+
+      selOrient.addEventListener("change", () => {
+        syncOrientacion(selOrient.value);
+        refreshHeaderMeta();
+        renderConsignas();
+        document.getElementById("comprobanteCard").classList.remove("visible");
+        lastResult = null;
+      });
+
+      /* ================= VENTANA EMERGENTE INICIAL Y GUÍA DOCENTE ================= */
+      const identModal = document.getElementById("identModal");
+      const docenteModal = document.getElementById("docenteModal");
+
+      function abrirModalIdent() {
+        document.getElementById("inputNombre").value = state.nombre;
+        document.getElementById("inputGrupo").value = state.grupo;
+        modalOrient.value = state.orientacion;
+        identModal.classList.add("open");
+      }
+
+      if (!state.nombre.trim()) {
+        identModal.classList.add("open");
+      }
+
+      document.getElementById("btnSaltar").addEventListener("click", () => {
+        const prevOrient = state.orientacion;
+        syncOrientacion(modalOrient.value);
+        refreshHeaderMeta();
+        if (prevOrient !== state.orientacion) renderConsignas();
+        identModal.classList.remove("open");
+      });
+
+      document.getElementById("btnGuardarIdent").addEventListener("click", () => {
+        const n = document.getElementById("inputNombre").value.trim();
+        const g = document.getElementById("inputGrupo").value.trim();
+        const prevOrient = state.orientacion;
+        if (n) state.nombre = n;
+        if (g) state.grupo = g;
+        syncOrientacion(modalOrient.value);
+        refreshHeaderMeta();
+        if (prevOrient !== state.orientacion) renderConsignas();
+        identModal.classList.remove("open");
+      });
+
+      document.getElementById("btnEditarIdent").addEventListener("click", abrirModalIdent);
+
+      document.getElementById("btnDocente").addEventListener("click", () => {
+        docenteModal.classList.add("open");
+      });
+
+      document.getElementById("btnCerrarDocente").addEventListener("click", () => {
+        docenteModal.classList.remove("open");
+      });
+
+      docenteModal.addEventListener("click", (e) => {
+        if (e.target === docenteModal) docenteModal.classList.remove("open");
+      });
+
+      /* ================= UTILIDADES Y RENDERIZADO ================= */
+      function formatGrade(val) {
+        return Number(val).toFixed(1).replace(".", ",");
+      }
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderConsignas() {
+        const trackKey = getTrackKey();
+        const t = tracks[trackKey];
+        const qualRoot = document.getElementById("qualContainer");
+        const probRoot = document.getElementById("probContainer");
+        qualRoot.innerHTML = "";
+        probRoot.innerHTML = "";
+
+        t.qual.forEach((item, i) => {
+          const card = document.createElement("article");
+          card.className = "question-box";
+          card.dataset.qid = `qual_${trackKey}_${i}`;
+
+          const optsHtml = item.options
+            .map((opt, oIdx) => {
+              const letter = String.fromCharCode(65 + oIdx);
+              return `
+                <label class="opt-label" data-opt="${oIdx}">
+                  <input type="radio" name="qual_${trackKey}_${i}" value="${oIdx}" />
+                  <span><strong>${letter}.</strong> ${escapeHtml(opt)}</span>
+                </label>
+              `;
+            })
+            .join("");
+
+          card.innerHTML = `
+            <div class="q-meta">
+              <span class="q-badge">Ítem ${i + 1}</span>
+              <span class="q-badge level">Parte I · Cualitativa</span>
+            </div>
+            <div class="question-title">${escapeHtml(item.q)}</div>
+            <div class="options-list">${optsHtml}</div>
+            <div class="feedback-msg" id="fb_qual_${i}"></div>
+          `;
+
+          qualRoot.appendChild(card);
+          if (i < t.qual.length - 1) {
+            const hr = document.createElement("hr");
+            hr.className = "q-divider";
+            qualRoot.appendChild(hr);
+          }
+        });
+
+        t.prob.forEach((item, i) => {
+          const qNum = t.qual.length + i + 1;
+          const card = document.createElement("article");
+          card.className = "question-box";
+          card.dataset.qid = `prob_${trackKey}_${i}`;
+
+          const diag = getDiagramSVG(item.diagramKey);
+          const diagHtml = diag
+            ? `
+              <div class="q-diagram-wrap">
+                ${diag.svg}
+                <div class="q-diagram-cap">${escapeHtml(diag.caption)}</div>
+              </div>
+            `
+            : "";
+
+          let bodyHtml = "";
+          if (Array.isArray(item.parts)) {
+            bodyHtml = item.parts
+              .map((part, pIdx) => {
+                const dirSelectHtml = Array.isArray(part.dirOptions)
+                  ? `
+                    <select id="prob_${i}_dir_${pIdx}">
+                      <option value="">Seleccioná sentido...</option>
+                      ${part.dirOptions.map((dTxt, dIdx) => `<option value="${dIdx}">${escapeHtml(dTxt)}</option>`).join("")}
+                    </select>
+                  `
+                  : "";
+                return `
+                  <div class="subpart-block">
+                    <div class="subpart-title">${escapeHtml(part.label)}</div>
+                    <div class="num-row">
+                      <input type="text" inputmode="decimal" id="prob_${i}_part_${pIdx}" placeholder="Módulo" />
+                      <span style="font-weight:700;">${escapeHtml(part.unit)}</span>
+                      ${dirSelectHtml}
+                    </div>
+                    <div class="feedback-msg" id="fb_prob_${i}_part_${pIdx}"></div>
+                  </div>
+                `;
+              })
+              .join("");
+          } else {
+            bodyHtml = `
+              <div class="num-row">
+                <input type="text" inputmode="decimal" id="prob_inp_${i}" placeholder="Valor numérico" />
+                <span style="font-weight:700;">${escapeHtml(item.unit)}</span>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="q-meta">
+              <span class="q-badge">Ítem ${qNum}</span>
+              <span class="q-badge level">${escapeHtml(item.level)}</span>
+            </div>
+            <div class="question-title">${escapeHtml(item.q)}</div>
+            ${diagHtml}
+            ${bodyHtml}
+            <div class="feedback-msg" id="fb_prob_${i}"></div>
+          `;
+
+          probRoot.appendChild(card);
+          if (i < t.prob.length - 1) {
+            const hr = document.createElement("hr");
+            hr.className = "q-divider";
+            probRoot.appendChild(hr);
+          }
+        });
+
+        renderedChoices[trackKey] = true;
+      }
+
+      /* ================= CALIFICACIÓN Y ENVÍO A PLANILLA ================= */
+      document.getElementById("evalForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const trackKey = getTrackKey();
+        const t = tracks[trackKey];
         let earnedPoints = 0;
         let correctItems = 0;
         const totalItems = t.qual.length + t.prob.length;
+        const detalle = [];
 
         t.qual.forEach((item, i) => {
-          const sel = document.querySelector(`input[name="qual_${currentTrack}_${i}"]:checked`);
+          const card = document.querySelector(`.question-box[data-qid="qual_${trackKey}_${i}"]`);
+          const sel = document.querySelector(`input[name="qual_${trackKey}_${i}"]:checked`);
           const fb = document.getElementById(`fb_qual_${i}`);
-          const ok = sel && parseInt(sel.value, 10) === item.correct;
+          const chosenIdx = sel ? parseInt(sel.value, 10) : null;
+          const ok = chosenIdx !== null && chosenIdx === item.correct;
+
+          card.querySelectorAll(".opt-label").forEach((lbl) => {
+            lbl.classList.remove("correct", "incorrect");
+            const optIdx = Number(lbl.dataset.opt);
+            if (optIdx === item.correct) lbl.classList.add("correct");
+            else if (optIdx === chosenIdx && !ok) lbl.classList.add("incorrect");
+          });
+
           if (ok) {
             earnedPoints += 1;
             correctItems++;
-            fb.className = "feedback show ok";
-            fb.innerHTML = `<strong>Correcto.</strong> ${item.explain}`;
+            fb.className = "feedback-msg show ok";
+            fb.innerHTML = `<strong>Correcto.</strong> ${escapeHtml(item.explain)}`;
           } else {
-            fb.className = "feedback show err";
-            fb.innerHTML = `<strong>A revisar.</strong> ${item.explain}`;
+            fb.className = "feedback-msg show err";
+            fb.innerHTML = `<strong>A revisar.</strong> ${escapeHtml(item.explain)}`;
           }
+
+          detalle.push({
+            id: `Q${i + 1}`,
+            num: `Ítem ${i + 1}`,
+            eje: "Parte I · Cualitativa",
+            correcto: ok,
+            consignaTexto: item.q,
+            svgHtml: "",
+            caption: "",
+            respuestaElegida: chosenIdx !== null ? item.options[chosenIdx] : "Sin responder",
+            respuestaCorrecta: item.options[item.correct],
+            retroalimentacion: item.explain
+          });
         });
 
         t.prob.forEach((item, i) => {
+          const qNum = t.qual.length + i + 1;
+          const diag = getDiagramSVG(item.diagramKey);
+
           if (Array.isArray(item.parts)) {
             let partsOk = 0;
+            const partSummary = [];
+
             item.parts.forEach((part, pIdx) => {
               const raw = document.getElementById(`prob_${i}_part_${pIdx}`).value.trim().replace(",", ".");
               const fb = document.getElementById(`fb_prob_${i}_part_${pIdx}`);
@@ -1110,22 +1466,57 @@
               const numOk = raw !== "" && !Number.isNaN(num) && Math.abs(num - part.answer) <= part.tolerance;
 
               let dirOk = true;
+              let dirChosenText = "";
+              let dirCorrectText = "";
+
               if (Array.isArray(part.dirOptions)) {
                 const dirVal = document.getElementById(`prob_${i}_dir_${pIdx}`).value;
                 dirOk = dirVal !== "" && parseInt(dirVal, 10) === part.correctDir;
+                dirChosenText = dirVal !== "" ? part.dirOptions[parseInt(dirVal, 10)] : "Sin sentido";
+                dirCorrectText = part.dirOptions[part.correctDir];
               }
 
               if (numOk && dirOk) {
                 partsOk++;
-                fb.className = "feedback show ok";
-                fb.innerHTML = `<strong>Correcto.</strong> ${part.explain}`;
+                fb.className = "feedback-msg show ok";
+                fb.innerHTML = `<strong>Correcto.</strong> ${escapeHtml(part.explain)}`;
               } else {
-                fb.className = "feedback show err";
-                fb.innerHTML = `<strong>A revisar.</strong> ${part.explain}`;
+                fb.className = "feedback-msg show err";
+                fb.innerHTML = `<strong>A revisar.</strong> ${escapeHtml(part.explain)}`;
               }
+
+              const subLetter = String.fromCharCode(97 + pIdx);
+              partSummary.push(
+                `${subLetter}) ${raw || "—"} ${part.unit}${dirChosenText ? " · " + dirChosenText : ""}`
+              );
             });
+
+            const fullProbOk = partsOk === item.parts.length;
             earnedPoints += partsOk / item.parts.length;
-            if (partsOk === item.parts.length) correctItems++;
+            if (fullProbOk) correctItems++;
+
+            const mainFb = document.getElementById(`fb_prob_${i}`);
+            mainFb.className = `feedback-msg show ${fullProbOk ? "ok" : "err"}`;
+            mainFb.innerHTML = `<strong>Subpartes correctas:</strong> ${partsOk} de ${item.parts.length} en este problema.`;
+
+            detalle.push({
+              id: `P${i + 1}`,
+              num: `Ítem ${qNum}`,
+              eje: item.level,
+              correcto: fullProbOk,
+              consignaTexto: item.q,
+              svgHtml: diag ? diag.svg : "",
+              caption: diag ? diag.caption : "",
+              respuestaElegida: partSummary.join(" | "),
+              respuestaCorrecta: item.parts
+                .map((p, pIdx) => {
+                  const subLetter = String.fromCharCode(97 + pIdx);
+                  const dTxt = Array.isArray(p.dirOptions) ? ` · ${p.dirOptions[p.correctDir]}` : "";
+                  return `${subLetter}) ${String(p.answer).replace(".", ",")} ${p.unit}${dTxt}`;
+                })
+                .join(" | "),
+              retroalimentacion: item.parts.map((p) => p.explain).join(" ")
+            });
           } else {
             const raw = document.getElementById(`prob_inp_${i}`).value.trim().replace(",", ".");
             const fb = document.getElementById(`fb_prob_${i}`);
@@ -1134,111 +1525,345 @@
             if (ok) {
               earnedPoints += 1;
               correctItems++;
-              fb.className = "feedback show ok";
-              fb.innerHTML = `<strong>Correcto.</strong> ${item.explain}`;
+              fb.className = "feedback-msg show ok";
+              fb.innerHTML = `<strong>Correcto.</strong> ${escapeHtml(item.explain)}`;
             } else {
-              fb.className = "feedback show err";
-              fb.innerHTML = `<strong>A revisar.</strong> ${item.explain}`;
+              fb.className = "feedback-msg show err";
+              fb.innerHTML = `<strong>A revisar.</strong> ${escapeHtml(item.explain)}`;
             }
+
+            detalle.push({
+              id: `P${i + 1}`,
+              num: `Ítem ${qNum}`,
+              eje: item.level,
+              correcto: ok,
+              consignaTexto: item.q,
+              svgHtml: diag ? diag.svg : "",
+              caption: diag ? diag.caption : "",
+              respuestaElegida: raw ? `${raw.replace(".", ",")} ${item.unit}` : "Sin responder",
+              respuestaCorrecta: `${String(item.answer).replace(".", ",")} ${item.unit}`,
+              retroalimentacion: item.explain
+            });
           }
         });
 
-        const score10 = (earnedPoints / totalItems) * CONFIG.maxScore;
-        lastCorrect = correctItems;
-        lastTotal = totalItems;
-        lastScoreFmt = score10.toFixed(1).replace(".", ",");
-        document.getElementById("score-pill").textContent = `Calificación: ${lastScoreFmt} / 10`;
-      }
+        const score10 = (earnedPoints / totalItems) * MAX_SCORE;
+        const scoreFmt = formatGrade(score10);
+        const codigo =
+          `CP-${trackKey}-` +
+          Date.now().toString(36).toUpperCase() +
+          "-" +
+          Math.random().toString(36).substring(2, 6).toUpperCase();
 
-      document.getElementById("btn-track-cv").addEventListener("click", () => renderTrack("CV"));
-      document.getElementById("btn-track-ct").addEventListener("click", () => renderTrack("CT"));
-      document.getElementById("btn-grade").addEventListener("click", gradeAll);
-      document.getElementById("btn-reset").addEventListener("click", () => renderTrack(currentTrack));
+        const taskCode = urlTask || `CAMPO_3EMS_${trackKey}`;
+        const groupCode = urlGroup || state.grupo;
 
-      document.getElementById("btn-generate").addEventListener("click", async () => {
-        const studentName = document.getElementById("student-name").value.trim();
-        const studentEmail = document.getElementById("student-email").value.trim();
-        if (!studentName) {
-          alert("Escribí tu nombre y apellido antes de generar el comprobante.");
-          return;
-        }
-        if (!studentEmail) {
-          alert("Escribí tu correo electrónico (el mismo con el que estás inscrito en Classroom).");
-          return;
-        }
-
-        gradeAll();
-        const taskCode = urlTask || `CAMPO_3EMS_${currentTrack}`;
-        const groupCode = urlGroup || `3EMS_${currentTrack}`;
-        const timestamp = new Date().toLocaleString("es-UY");
-        const code = `${currentTrack}-${lastCorrect}${lastTotal}-${Math.abs(studentName.length * 73 + lastCorrect * 19).toString(16).toUpperCase().slice(0, 4)}`;
-
-        const payload = {
-          taskId: taskCode,
-          groupId: groupCode,
-          courseId: urlCourseId,
-          courseWorkId: urlCourseWorkId,
-          studentName,
-          studentEmail,
-          score: Number(lastScoreFmt.replace(",", ".")),
-          scoreFormatted: lastScoreFmt,
-          correctCount: lastCorrect,
-          totalQuestions: lastTotal,
-          verificationCode: code,
-          timestamp
+        lastResult = {
+          fechaHora: new Date().toISOString(),
+          codigoComprobante: codigo,
+          estudiante: state.nombre.trim() || "Exploración libre",
+          curso: state.curso,
+          grupo: groupCode,
+          orientacion: state.orientacion,
+          actividad: state.actividad,
+          tarea: taskCode,
+          nota: scoreFmt,
+          aciertos: `${correctItems}/${totalItems}`,
+          respuestas: detalle
         };
 
-        let sent = false;
-        if (CONFIG.endpointUrl) {
+        document.getElementById("notaFinal").textContent = `Calificación: ${scoreFmt} / 10`;
+        document.getElementById("resumenAciertos").textContent =
+          `Ítems completos correctos: ${correctItems} de ${totalItems} (${state.orientacion}). Copia el código para Classroom o CREA y descarga tu ticket en PDF con los esquemas.`;
+        document.getElementById("codigoCierre").textContent = codigo;
+        document.getElementById("comprobanteCard").classList.add("visible");
+
+        const estadoPlanilla = document.getElementById("estadoPlanilla");
+        if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("https://")) {
+          estadoPlanilla.textContent = "Enviando registro a la planilla...";
           try {
-            await fetch(CONFIG.endpointUrl, {
+            const payload = {
+              taskId: taskCode,
+              groupId: groupCode,
+              courseId: urlCourseId,
+              courseWorkId: urlCourseWorkId,
+              studentName: lastResult.estudiante,
+              group: lastResult.grupo,
+              orientation: trackKey,
+              activityName: lastResult.actividad,
+              score: Number(scoreFmt.replace(",", ".")),
+              scoreFormatted: scoreFmt,
+              correctCount: correctItems,
+              totalQuestions: totalItems,
+              verificationCode: codigo,
+              ...lastResult
+            };
+            await fetch(APPS_SCRIPT_URL, {
               method: "POST",
               mode: "no-cors",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify(payload)
             });
-            sent = true;
+            estadoPlanilla.textContent = "Registro enviado a la planilla mediante Google Apps Script.";
           } catch (_) {
-            sent = false;
+            estadoPlanilla.textContent = "No se pudo confirmar el envío a la planilla; conserva tu código y tu ticket en PDF.";
           }
-        }
-
-        const box = document.getElementById("receipt-box");
-        const note = document.getElementById("status-note");
-        const pre = document.getElementById("receipt-pre");
-        box.classList.add("show");
-
-        if (sent) {
-          note.className = "status-note ok";
-          note.textContent = "Registro enviado a la planilla y a Classroom. Guardá este comprobante como respaldo.";
         } else {
-          note.className = "status-note";
-          note.textContent = "Comprobante generado en modo respaldo (verificá tu conexión).";
+          estadoPlanilla.textContent = "Respaldo local listo.";
         }
 
-        pre.textContent = [
-          `ORIENTACIÓN: 3.º EMS · ${tracks[currentTrack].label}`,
-          `ACTIVIDAD: ${taskCode} | GRUPO: ${groupCode}`,
-          `ESTUDIANTE: ${studentName}`,
-          `CORREO: ${studentEmail}`,
-          `CALIFICACIÓN: ${lastScoreFmt} / 10 (${lastCorrect}/${lastTotal} ítems completos)`,
-          `CÓDIGO DE CIERRE: ${code}`,
-          `FECHA/HORA: ${timestamp}`
-        ].join("\n");
+        document.getElementById("comprobanteCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
 
-      document.getElementById("btn-copy").addEventListener("click", async () => {
-        const txt = document.getElementById("receipt-pre").textContent;
-        if (!txt) return;
-        try {
-          await navigator.clipboard.writeText(txt);
-          alert("Comprobante copiado.");
-        } catch (_) {
-          alert("Copiá el texto del comprobante manualmente.");
+      document.getElementById("btnCopiarCodigo").addEventListener("click", () => {
+        const code = document.getElementById("codigoCierre").textContent;
+        navigator.clipboard?.writeText(code);
+        document.getElementById("btnCopiarCodigo").textContent = "✅ Copiado";
+        setTimeout(() => {
+          document.getElementById("btnCopiarCodigo").textContent = "📋 Copiar código";
+        }, 1600);
+      });
+
+      document.getElementById("btnLimpiar").addEventListener("click", () => {
+        document.getElementById("evalForm").reset();
+        renderConsignas();
+        document.getElementById("comprobanteCard").classList.remove("visible");
+        lastResult = null;
+      });
+
+      /* ================= TICKET DE SALIDA EN PDF (A4) CON ESQUEMAS ================= */
+      document.getElementById("btnDescargarPDF").addEventListener("click", () => {
+        if (!lastResult) return;
+
+        const fechaHoraUY = new Date().toLocaleString("es-UY", {
+          dateStyle: "short",
+          timeStyle: "short"
+        });
+
+        const filasHtml = lastResult.respuestas
+          .map((d) => {
+            const claseEstado = d.correcto ? "ok" : "err";
+            const textoEstado = d.correcto ? "Correcta" : "A revisar";
+            const dibujoHtml = d.svgHtml
+              ? `
+                <div class="dibujo-box">
+                  ${d.svgHtml}
+                  ${d.caption ? `<div class="dibujo-cap">${escapeHtml(d.caption)}</div>` : ""}
+                </div>
+              `
+              : "";
+
+            return `
+              <div class="bloque-item">
+                <div class="item-top">
+                  <span class="item-titulo">${escapeHtml(d.num)} · ${escapeHtml(d.eje)}</span>
+                  <span class="estado ${claseEstado}">${textoEstado}</span>
+                </div>
+                <div class="item-texto"><strong>Consigna:</strong> ${escapeHtml(d.consignaTexto)}</div>
+                ${dibujoHtml}
+                <div class="item-detalle">
+                  <div><strong>Respuesta elegida:</strong> ${escapeHtml(d.respuestaElegida)}</div>
+                  <div><strong>Respuesta correcta:</strong> ${escapeHtml(d.respuestaCorrecta)}</div>
+                  <div class="retro"><strong>Retroalimentación:</strong> ${escapeHtml(d.retroalimentacion)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        const docPdf = `
+          <!DOCTYPE html>
+          <html lang="es">
+          <head>
+            <meta charset="UTF-8" />
+            <title>Ticket_PDF_${escapeHtml(lastResult.codigoComprobante)}</title>
+            <style>
+              @page {
+                size: A4 portrait;
+                margin: 13mm 14mm;
+              }
+              * { box-sizing: border-box; }
+              body {
+                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                color: #0f172a;
+                margin: 0;
+                padding: 0;
+                font-size: 9.5pt;
+                line-height: 1.36;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+              }
+              .encabezado {
+                border-bottom: 2px solid #1d4ed8;
+                padding-bottom: 7px;
+                margin-bottom: 9px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                gap: 12px;
+              }
+              .docente {
+                color: #1d4ed8;
+                font-weight: 700;
+                font-size: 9.2pt;
+              }
+              h1 {
+                margin: 2px 0 0;
+                font-size: 13.5pt;
+                color: #0f172a;
+              }
+              .nota-card {
+                background: #f1f5f9;
+                border: 1.5px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 6px 12px;
+                text-align: right;
+              }
+              .nota-num {
+                font-size: 12.5pt;
+                font-weight: 800;
+                color: #1d4ed8;
+              }
+              .datos-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 4px 16px;
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 8px 12px;
+                margin-bottom: 9px;
+                font-size: 9pt;
+              }
+              .mono {
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-weight: 700;
+              }
+              .bloque-item {
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 7px 10px;
+                margin-bottom: 8px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+              }
+              .item-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 3px;
+              }
+              .item-titulo {
+                font-weight: 700;
+                color: #1d4ed8;
+                font-size: 9.3pt;
+              }
+              .estado {
+                font-size: 8pt;
+                font-weight: 700;
+                padding: 1px 7px;
+                border-radius: 999px;
+                white-space: nowrap;
+              }
+              .estado.ok {
+                background: #dcfce7;
+                color: #15803d;
+              }
+              .estado.err {
+                background: #fee2e2;
+                color: #b91c1c;
+              }
+              .item-texto {
+                font-size: 9pt;
+                margin-bottom: 5px;
+              }
+              .dibujo-box {
+                background: #ffffff;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                padding: 5px 8px;
+                margin-bottom: 5px;
+                text-align: center;
+              }
+              .dibujo-box svg {
+                width: 100%;
+                max-width: 310px;
+                height: auto;
+                display: inline-block;
+              }
+              .dibujo-cap {
+                font-size: 7.8pt;
+                color: #475569;
+                margin-top: 2px;
+              }
+              .item-detalle {
+                background: #f8fafc;
+                border-radius: 6px;
+                padding: 5px 8px;
+                font-size: 8.7pt;
+                color: #334155;
+              }
+              .retro {
+                margin-top: 2px;
+                color: #0f172a;
+              }
+              .pie {
+                margin-top: 9px;
+                text-align: center;
+                font-size: 8.2pt;
+                color: #475569;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="encabezado">
+              <div>
+                <div class="docente">Prof. Ernesto Medeiros · Física · Ticket de Salida</div>
+                <h1>${escapeHtml(lastResult.actividad)}</h1>
+              </div>
+              <div class="nota-card">
+                <div class="nota-num">${escapeHtml(lastResult.nota)} / 10</div>
+                <div style="font-size:8.4pt;">Aciertos: ${escapeHtml(lastResult.aciertos)}</div>
+              </div>
+            </div>
+
+            <div class="datos-grid">
+              <div><strong>Estudiante:</strong> ${escapeHtml(lastResult.estudiante)}</div>
+              <div><strong>Código:</strong> <span class="mono">${escapeHtml(lastResult.codigoComprobante)}</span></div>
+              <div><strong>Curso y grupo:</strong> ${escapeHtml(lastResult.curso)} · ${escapeHtml(lastResult.grupo)}</div>
+              <div><strong>Orientación:</strong> ${escapeHtml(lastResult.orientacion)}</div>
+              <div><strong>Fecha y hora:</strong> ${escapeHtml(fechaHoraUY)}</div>
+              <div><strong>Tarea:</strong> ${escapeHtml(lastResult.tarea || "Campo eléctrico de cargas puntuales")}</div>
+            </div>
+
+            ${filasHtml}
+
+            <div class="pie">
+              Ticket de salida generado automáticamente · Elige "Guardar como PDF" (A4) en la ventana de impresión.
+            </div>
+
+            <script>
+              window.addEventListener("load", function () {
+                setTimeout(function () { window.print(); }, 250);
+              });
+            <\/script>
+          </body>
+          </html>
+        `;
+
+        const win = window.open("", "_blank");
+        if (win) {
+          win.document.open();
+          win.document.write(docPdf);
+          win.document.close();
+        } else {
+          alert("Habilita las ventanas emergentes en tu navegador para generar el ticket en PDF.");
         }
       });
 
-      renderTrack("CV");
+      refreshHeaderMeta();
+      renderConsignas();
     })();
   </script>
 </body>
