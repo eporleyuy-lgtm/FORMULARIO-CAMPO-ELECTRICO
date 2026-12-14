@@ -837,7 +837,7 @@
       }
 
       const defaultOrient = inferirOrientacion(rawOrient, urlGrupo);
-      const desdeAulaVirtual = Boolean(urlCI && urlNombre);
+      const desdeAulaVirtual = Boolean(urlCI || urlNombre || urlTarea || urlApi);
 
       /* Parseo de ?companeros=ci1:Nombre 1|ci2:Nombre 2 */
       function parseCompaneros(rawStr) {
@@ -849,7 +849,7 @@
             if (idx === -1) return null;
             const ci = entry.slice(0, idx).replace(/\D/g, "").trim();
             const nombre = entry.slice(idx + 1).trim();
-            if (!ci || !nombre || ci === urlCI) return null;
+            if (!ci || !nombre || (urlCI && ci === urlCI)) return null;
             return { ci, nombre };
           })
           .filter(Boolean);
@@ -916,7 +916,7 @@
 
         if (state.desdeAula) {
           document.getElementById("aulaBadgeBar").classList.add("visible");
-          document.getElementById("aulaCiBadge").textContent = `CI ${state.ci} · ${state.grupo}`;
+          document.getElementById("aulaCiBadge").textContent = `${state.ci ? `CI ${state.ci} · ` : ""}${state.grupo}`;
           document.getElementById("btnEditarIdent").style.display = "none";
         } else {
           document.getElementById("aulaBadgeBar").classList.remove("visible");
@@ -1004,7 +1004,7 @@
         identModal.classList.add("open");
       }
 
-      /* Solo muestra el modal de identificación si NO viene autenticado desde el Aula Virtual */
+      /* Solo muestra el modal de identificación si NO viene desde el Aula Virtual ni trae nombre */
       if (!state.desdeAula && !state.nombre.trim()) {
         identModal.classList.add("open");
       }
@@ -1886,7 +1886,7 @@
         };
 
         if (API_URL && API_URL.startsWith("https://")) {
-          estadoPlanilla.textContent = "Registrando calificación en el Aula Virtual...";
+          estadoPlanilla.textContent = "Enviando calificación a la planilla del curso...";
           try {
             await fetch(API_URL, {
               method: "POST",
@@ -1895,8 +1895,8 @@
               body: JSON.stringify(payloadAula)
             });
             estadoPlanilla.textContent = state.desdeAula
-              ? "Calificación enviada al Aula Virtual (CURSO3ROEMS)."
-              : "Registro enviado a la planilla docente.";
+              ? "Solicitud de envío emitida al Aula Virtual. Verificá en la planilla si se asentó la fila (si no aparece, revisá la acción guardar_evaluacion en Apps Script)."
+              : "Solicitud de envío emitida a la planilla docente. Verificá en la hoja si quedó registrada.";
           } catch (_) {
             estadoPlanilla.textContent = "No se pudo confirmar la conexión; conserva tu código de comprobante y tu ticket en PDF.";
           }
