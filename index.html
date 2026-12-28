@@ -932,7 +932,20 @@
     (function () {
       const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzu0zouXnp_VB4eP6tjW4cajg4VjwafOac4sUD224gUOnbKX6ExlXlz6J_Awhso9Tj2/exec";
 
-      const params = new URLSearchParams(window.location.search);
+      /* Los datos del estudiante se guardan solo en esta pestaña y se borran del enlace,
+         para que la cédula y los nombres no viajen si alguien lo comparte. */
+      let params = new URLSearchParams(window.location.search);
+      try {
+        const claveDatos = "aula-formulario-campo-electrico";
+        if (params.get("ci")) {
+          sessionStorage.setItem(claveDatos, params.toString());
+          const limpia = new URL(window.location.href);
+          ["ci", "nombre", "grupo", "tarea", "companeros", "api"].forEach((k) => limpia.searchParams.delete(k));
+          history.replaceState(null, "", limpia.href);
+        } else if (!params.get("tarea") && !params.get("nombre") && sessionStorage.getItem(claveDatos)) {
+          params = new URLSearchParams(sessionStorage.getItem(claveDatos));
+        }
+      } catch (_) {}
       const urlApi = (params.get("api") || "").trim();
       const API_URL = urlApi && urlApi.startsWith("https://") ? urlApi : DEFAULT_APPS_SCRIPT_URL;
 
